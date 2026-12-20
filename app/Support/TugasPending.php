@@ -45,7 +45,7 @@ class TugasPending
                 'label' => 'Approval Bon Permintaan',
                 'keterangan' => 'menunggu persetujuan Anda',
                 'jumlah' => $bonMenunggu,
-                'url' => route('admin.bon-permintaan.index'),
+                'url' => BonPermintaan::rute('index'),
                 'warna' => 'coral',
                 'icon' => 'mdi-file-document-edit-outline',
             ];
@@ -64,7 +64,7 @@ class TugasPending
                     'label' => 'Bon Siap Diproses',
                     'keterangan' => 'buat Barang Keluar',
                     'jumlah' => $bonSiap,
-                    'url' => route('admin.bon-permintaan.index'),
+                    'url' => BonPermintaan::rute('index'),
                     'warna' => 'yellow',
                     'icon' => 'mdi-truck-delivery-outline',
                 ];
@@ -86,7 +86,7 @@ class TugasPending
                 'label' => 'Approval Barang Keluar',
                 'keterangan' => 'menunggu persetujuan Anda',
                 'jumlah' => $jumlah,
-                'url' => route('admin.barang-keluar.index'),
+                'url' => \App\Support\Rute::ke('barang-keluar.index'),
                 'warna' => 'purple',
                 'icon' => 'mdi-package-variant',
             ];
@@ -102,7 +102,7 @@ class TugasPending
                     'label' => 'Approval Stock Opname',
                     'keterangan' => 'baris menunggu persetujuan',
                     'jumlah' => $jumlah,
-                    'url' => route('admin.stock-opname.index', ['status' => 'PENDING']),
+                    'url' => \App\Support\Rute::ke('stock-opname.index', ['status' => 'PENDING']),
                     'warna' => 'teal',
                     'icon' => 'mdi-clipboard-check-outline',
                 ];

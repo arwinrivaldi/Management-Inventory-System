@@ -17,9 +17,9 @@
     };
 
     $aksiCepat = array_values(array_filter([
-        in_array($role, ['ADMIN']) ? ['Barang Masuk', 'mdi-tray-arrow-down', route('admin.barang-masuk.index')] : null,
-        ['Bon Permintaan', 'mdi-file-document-edit-outline', route('admin.bon-permintaan.index')],
-        App\Models\StockOpname::userBisaInput(auth()->user()) ? ['Stock Opname', 'mdi-clipboard-check-outline', route('admin.stock-opname.index')] : null,
+        in_array($role, ['ADMIN']) ? ['Barang Masuk', 'mdi-tray-arrow-down', \App\Support\Rute::ke('barang-masuk.index')] : null,
+        App\Models\BonPermintaan::userBisaBuat(auth()->user()) ? ['Bon Permintaan', 'mdi-file-document-edit-outline', App\Models\BonPermintaan::rute('index')] : null,
+        App\Models\StockOpname::userBisaInput(auth()->user()) ? ['Stock Opname', 'mdi-clipboard-check-outline', \App\Support\Rute::ke('stock-opname.index')] : null,
     ]));
 
     $bisaLihatStok = in_array($role, ['ADMIN', 'SUPERVISORPPIC', 'MANAGER']);
@@ -36,6 +36,7 @@
                     <h2>Ringkasan Gudang</h2>
                     <small>Material, Barang Masuk, Barang Keluar</small>
                 </div>
+                @if (count($aksiCepat))
                 <div class="dropdown">
                     <button class="btn btn-primary btn-round-plus" data-bs-toggle="dropdown" aria-label="Buat baru"
                         title="Buat baru">
@@ -47,11 +48,12 @@
                         @endforeach
                     </div>
                 </div>
+                @endif
             </div>
 
             <div class="row g-4 mb-4">
                 <div class="col-md-4">
-                    <a class="stat-card" href="{{ $bisaLihatStok ? route('admin.kartu-stok.index') : '#' }}">
+                    <a class="stat-card" href="{{ $bisaLihatStok ? \App\Support\Rute::ke('kartu-stok.index') : '#' }}">
                         <i class="mdi mdi-dots-vertical stat-card__more"></i>
                         <span class="stat-card__icon purple"><i class="mdi mdi-cube-outline"></i></span>
                         <div class="stat-card__title">Stok Aman</div>
@@ -63,7 +65,7 @@
                     </a>
                 </div>
                 <div class="col-md-4">
-                    <a class="stat-card" href="{{ in_array($role, ['STAFF']) ? '#' : route('admin.barang-masuk.index') }}">
+                    <a class="stat-card" href="{{ in_array($role, ['STAFF']) ? '#' : \App\Support\Rute::ke('barang-masuk.index') }}">
                         <i class="mdi mdi-dots-vertical stat-card__more"></i>
                         <span class="stat-card__icon yellow"><i class="mdi mdi-tray-arrow-down"></i></span>
                         <div class="stat-card__title">Barang Masuk</div>
@@ -75,7 +77,7 @@
                     </a>
                 </div>
                 <div class="col-md-4">
-                    <a class="stat-card" href="{{ in_array($role, ['STAFF']) ? '#' : route('admin.barang-keluar.index') }}">
+                    <a class="stat-card" href="{{ in_array($role, ['STAFF']) ? '#' : \App\Support\Rute::ke('barang-keluar.index') }}">
                         <i class="mdi mdi-dots-vertical stat-card__more"></i>
                         <span class="stat-card__icon coral"><i class="mdi mdi-tray-arrow-up"></i></span>
                         <div class="stat-card__title">Barang Keluar</div>
@@ -116,7 +118,7 @@
             <div class="row g-3">
                 @forelse ($menipis->take(6) as $m)
                     <div class="col-md-6">
-                        <a class="fav-card" href="{{ $bisaLihatStok ? route('admin.kartu-stok.index', ['material_id' => $m->id]) : '#' }}">
+                        <a class="fav-card" href="{{ $bisaLihatStok ? \App\Support\Rute::ke('kartu-stok.index', ['material_id' => $m->id]) : '#' }}">
                             <div>
                                 <strong>{{ $m->nama_material }}</strong>
                                 <small>

@@ -12,7 +12,7 @@
                     <div class="modal-dialog modal-dialog-centered  ">
                         <div class="modal-content">
 
-                            <form action="{{ route('admin.users.store') }}" method="POST">
+                            <form action="{{ \App\Support\Rute::ke('users.store') }}" method="POST">
                                 @csrf
                                 <div class="modal-header">
                                     <h5 class="modal-title">Tambah Pegawai(User) </h5>
@@ -76,11 +76,14 @@
                                         data-bs-target="#exampleEditPegawai{{ $u->id }}">
                                         <i class="bi bi-clipboard-minus"></i>
                                     </button>
-                                    <form action="{{ route('admin.users.destroy', $u->id) }}" method="POST"
-                                        class="delete-form" style="display:inline-block;">
+                                    <form action="{{ \App\Support\Rute::ke('users.destroy', $u->id) }}" method="POST"
+                                        class="delete-form" style="display:inline-block;"
+                                        data-konfirmasi="hapus" data-judul="Hapus pegawai?"
+                                        data-pesan="Akun {{ $u->name }} ({{ $u->role }}) akan dihapus permanen dan tidak bisa login lagi."
+                                        data-info="Tindakan ini tidak bisa dibatalkan.">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="button" class="btn btn-gradient-danger btn-sm btn-delete">
+                                        <button type="submit" class="btn btn-gradient-danger btn-sm btn-delete">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -91,7 +94,7 @@
                                 aria-labelledby="editPegawailModalLabel{{ $u->id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
-                                        <form action="{{ route('admin.users.update', $u->id) }}" method="POST"
+                                        <form action="{{ \App\Support\Rute::ke('users.update', $u->id) }}" method="POST"
                                             enctype="multipart/form-data">
                                             @csrf
                                             @method('PUT')
@@ -165,35 +168,3 @@
 @endsection
 
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        document.querySelectorAll(".btn-delete").forEach(button => {
-
-            button.addEventListener("click", function() {
-
-                let form = this.closest("form");
-
-                Swal.fire({
-                    title: "Yakin ingin menghapus?",
-                    text: "Data Pegawai akan dihapus permanen!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#d33",
-                    cancelButtonColor: "#3085d6",
-                    confirmButtonText: "Ya, hapus!",
-                    cancelButtonText: "Batal"
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-
-                });
-
-            });
-
-        });
-
-    });
-</script>

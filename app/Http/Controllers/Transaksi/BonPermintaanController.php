@@ -17,14 +17,13 @@ class BonPermintaanController extends Controller
 {
     public function index()
     {
-        $bon = BonPermintaan::with(['details', 'barangKeluar'])
+        $bon = BonPermintaan::with(['details', 'barangKeluar', 'user'])
             ->latest()
             ->get();
 
-        $materials = Material::all();
-
-        // USER BERDASARKAN ROLE
-        $pemohon = User::query()->where('role', 'STAFF')->get();
+        $materials = Material::query()->orderBy('nama_material')->get();
+        
+        // USER BERDASARKAN ROLE (pemohon = user yang login, tidak perlu daftar)
         $kepalaSeksi = User::query()->where('role', 'SUPERVISOR')->get();
         $ppic = User::query()->where('role', 'SUPERVISORPPIC')->get();
         $manager = User::query()->where('role', 'MANAGER')->get();
@@ -32,7 +31,6 @@ class BonPermintaanController extends Controller
         return view('admin.bon-permintaan', compact(
             'bon',
             'materials',
-            'pemohon',
             'kepalaSeksi',
             'ppic',
             'manager'
@@ -41,20 +39,29 @@ class BonPermintaanController extends Controller
 
     public function store(Request $request)
     {
+        // Hanya STAFF (pemohon) yang boleh membuat BON
+        abort_unless(BonPermintaan::userBisaBuat(Auth::user()), 403, 'Hanya Staff yang dapat membuat Bon Permintaan.');
+
         $request->validate([
             'tanggal' => 'required|date',
 
+            // Pemohon tidak diambil dari form, tapi dari user yang login (lihat create di bawah).
             // Nama yang dipilih harus user dengan role yang sesuai
-            'pemohon' => ['required', Rule::exists('users', 'name')->where('role', 'STAFF')],
             'kepala_seksi' => ['required', Rule::exists('users', 'name')->where('role', 'SUPERVISOR')],
             'ppic' => ['required', Rule::exists('users', 'name')->where('role', 'SUPERVISORPPIC')],
             'manager' => ['required', Rule::exists('users', 'name')->where('role', 'MANAGER')],
 
-            'nama_barang' => 'required|array|min:1',
-            'nama_barang.*' => 'required|string|max:255',
-            'volume.*' => 'nullable|numeric|min:0',
+            // Barang dipilih dari Master Material
+            'material_id' => 'required|array|min:1',
+            'material_id.*' => 'required|distinct|exists:materials,id',
+            'volume' => 'required|array',
+            'volume.*' => 'required|numeric|gt:0',
         ], [
-            'pemohon.exists' => 'Pemohon harus user dengan role Staff.',
+            'material_id.*.required' => 'Material pada setiap baris wajib dipilih.',
+            'material_id.*.distinct' => 'Material yang sama dipilih lebih dari sekali, gabungkan dalam satu baris.',
+            'material_id.*.exists' => 'Material tidak ditemukan di Master Material.',
+            'volume.*.required' => 'Volume pada setiap baris wajib diisi.',
+            'volume.*.gt' => 'Volume harus lebih dari 0.',
             'kepala_seksi.exists' => 'Kepala Seksi harus user dengan role Supervisor.',
             'ppic.exists' => 'Kepala Seksi PPIC harus user dengan role Supervisor PPIC.',
             'manager.exists' => 'Manager harus user dengan role Manager.',
@@ -83,14 +90,17 @@ class BonPermintaanController extends Controller
 
             $nomorBon = $prefix . str_pad($sequence, 3, '0', STR_PAD_LEFT);
 
+            /** @var \App\Models\User $user */
+            $user = Auth::user();
+
             $bon = BonPermintaan::create([
                 'nomor' => $nomorBon,
                 'tanggal' => $request->tanggal,
-                'pemohon' => $request->pemohon,
-                'kepala_seksi' => $request->kepala_seksi,
+                'pemohon' => $user->name, // selalu user yang login, bukan dari input form
+                'kepala_seksi' => $request->kepala_seksi,   
                 'ppic' => $request->ppic,
                 'manager' => $request->manager,
-                'user_id' => Auth::id(),
+                'user_id' => $user->id,
                 'status' => 'pending',
             ]);
 
@@ -100,13 +110,18 @@ class BonPermintaanController extends Controller
             ==========================
             */
 
-            foreach ($request->nama_barang as $key => $barang) {
+            // Nama & satuan diambil dari Master Material (bukan dari input form)
+            $daftarMaterial = Material::query()->whereIn('id', $request->material_id)->get()->keyBy('id');
+
+            foreach ($request->material_id as $key => $materialId) {
+                $material = $daftarMaterial[$materialId];
 
                 BonPermintaanDetail::create([
                     'bon_permintaan_id' => $bon->id,
+                    'material_id' => $material->id,
                     'kode_barang_sap' => $request->kode_barang_sap[$key] ?? null,
-                    'nama_barang' => $barang,
-                    'satuan' => $request->satuan[$key] ?? null,
+                    'nama_barang' => $material->nama_material,
+                    'satuan' => $material->satuan,
                     'volume' => $request->volume[$key] ?? null,
                     'production_order' => $request->production_order[$key] ?? null,
                     'keperluan_produk' => $request->keperluan_produk[$key] ?? null,

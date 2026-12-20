@@ -149,14 +149,14 @@ class BarangMasukController extends Controller
             }
 
             return redirect()
-                ->route('admin.barang-masuk.index')
+                ->route(\App\Support\Rute::nama('barang-masuk.index'))
                 ->with('success', 'Barang berhasil masuk');
         } catch (\Exception $e) {
 
             DB::rollBack();
 
             return redirect()
-                ->route('admin.barang-masuk.index')
+                ->route(\App\Support\Rute::nama('barang-masuk.index'))
                 ->with('error', $e->getMessage());
         }
     }
@@ -178,7 +178,7 @@ class BarangMasukController extends Controller
 
         // config() tetap terbaca walau config di-cache (env() tidak).
         $url = rtrim(config('app.url'), '/')
-            . route('admin.barang-masuk.scan-material', $detail->barcode, false);
+            . route('scan.material', $detail->barcode, false);
 
         return view('admin.barang-masuk-print', compact('detail', 'url'));
     }

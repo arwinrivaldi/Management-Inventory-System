@@ -31,7 +31,7 @@
         @foreach ($barangMasuk->details as $detail)
             <div class="label">
 
-                {!! QrCode::size(120)->generate(rtrim(config('app.url'), '/') . route('admin.barang-masuk.scan-material', $detail->barcode, false)) !!}
+                {!! QrCode::size(120)->generate(rtrim(config('app.url'), '/') . route('scan.material', $detail->barcode, false)) !!}
                 <p><strong>{{ $detail->material->nama_material }}</strong></p>
                 <p>{{ $detail->barcode }}</p>
                 <p>Batch: {{ $detail->no_batch }}</p>

@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('content')
-    {{-- <form action="{{ route('admin.barang-masuk.store') }}" method="POST">
+    {{-- <form action="{{ \App\Support\Rute::ke('barang-masuk.store') }}" method="POST">
         @csrf
 
         <label>Tanggal</label>
@@ -62,7 +62,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('admin.barang-masuk.store') }}" method="POST">
+                <form action="{{ \App\Support\Rute::ke('barang-masuk.store') }}" method="POST">
                     @csrf
 
                     <div class="row mb-3">
@@ -359,7 +359,7 @@
 
                                         <!-- Info Transaksi -->
                                         <div>
-                                            <a href="{{ route('admin.barang-masuk.print-all', $b->id) }}"
+                                            <a href="{{ \App\Support\Rute::ke('barang-masuk.print-all', $b->id) }}"
                                                 id="btnPrintAll" target="_blank" class="btn btn-light btn-sm">
                                                 <i class="mdi mdi-printer"></i> Print All QR
                                             </a>
@@ -501,24 +501,27 @@ document.addEventListener('change', function(e) {
             container.appendChild(newRow);
         }
 
-        function removeRow(button) {
+        async function removeRow(button) {
 
-            if (confirm('Yakin ingin Menghapus material ini?')) {
+            if (document.getElementById('detail').querySelectorAll('.material-row').length <= 1) {
+                Swal.fire({ icon: 'info', title: 'Tidak bisa dihapus', text: 'Minimal 1 material harus ada.', confirmButtonColor: '#1f9e8f' });
+                return;
+            }
 
-                let row = button.closest('.material-row');
-                let container = document.getElementById('detail');
-                let rows = container.querySelectorAll('.material-row');
-
-                if (rows.length > 1) {
-                    row.remove();
-                } else {
-                    alert("Minimal Lebih dari 1 material.");
-                }
+            if (await konfirmasi({ tipe: 'hapus', judul: 'Hapus baris material?', pesan: 'Baris material ini akan dihapus dari form.' })) {
+                button.closest('.material-row').remove();
             }
         }
 
 
         document.addEventListener("DOMContentLoaded", function() {
+
+            // URL sesuai role & nama user yang login (lihat App\Support\Rute)
+            const urlBarangMasuk = {
+                detail: @json(\App\Support\Rute::ke('barang-masuk.detail', '__ID__')),
+                printAll: @json(\App\Support\Rute::ke('barang-masuk.print-all', '__ID__')),
+                print: @json(\App\Support\Rute::ke('barang-masuk.print', '__ID__')),
+            };
 
             document.querySelectorAll(".btn-view").forEach(button => {
 
@@ -526,7 +529,7 @@ document.addEventListener('change', function(e) {
 
                     let id = this.dataset.id;
 
-                    fetch(`/admin/barang-masuk/${id}/detail`)
+                    fetch(urlBarangMasuk.detail.replace('__ID__', id))
                         .then(response => response.json())
                         .then(data => {
 
@@ -540,7 +543,7 @@ document.addEventListener('change', function(e) {
 
                             // SET PRINT URL DI SINI 🔥
                             document.getElementById("btnPrintAll").href =
-                                `/admin/barang-masuk/${data.id}/print-all`;
+                                urlBarangMasuk.printAll.replace('__ID__', data.id);
 
                             let tbody = document.getElementById("detailBody");
                             tbody.innerHTML = "";
@@ -570,7 +573,7 @@ document.addEventListener('change', function(e) {
                                 <td>${item.no_batch ?? '-'}</td>
 
                                 <td>
-                                    <a href="/admin/barang-masuk/detail/${item.id}/print"
+                                    <a href="${urlBarangMasuk.print.replace('__ID__', item.id)}"
                                         target="_blank"
                                         class="btn btn-sm btn-success">
                                         Print

@@ -894,6 +894,10 @@ body.rail-mobile-open .app-backdrop { display: block; }
 .login-preview__card strong { font-size: 22px; font-weight: 700; }
 .login-preview__card .stat-progress { margin-top: 8px; }
 
+/* Varian 3 kartu langkah (halaman lupa/reset password) */
+.login-preview--steps { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.login-preview--steps .login-preview__card strong { font-size: 16px; }
+
 .login-preview__chart {
     background: rgba(255, 255, 255, .14);
     border: 1px solid rgba(255, 255, 255, .22);

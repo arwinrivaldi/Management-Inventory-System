@@ -34,7 +34,7 @@ class UserController extends Controller
             'jabatan' => $request->jabatan,
         ]);
 
-        return redirect()->route('admin.users.index')
+        return redirect()->route(\App\Support\Rute::nama('users.index'))
             ->with('success', 'Pegawai berhasil ditambahkan');
     }
 
@@ -71,7 +71,7 @@ class UserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')
+        return redirect()->route(\App\Support\Rute::nama('users.index'))
             ->with('success', 'Pegawai berhasil dihapus');
     }
 }

@@ -3,9 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class BarangMasukDetail extends Model
 {
+    public static function rute(string $aksi, mixed $parameter = []): string
+    {
+        return \App\Support\Rute::ke('barang-masuk.' . $aksi, $parameter);
+    }
+
     protected $fillable = [
         'barang_masuk_id',
         'material_id',

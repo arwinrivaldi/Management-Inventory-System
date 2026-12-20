@@ -16,10 +16,10 @@
                     <small class="text-muted">Periode {{ $periode }}</small>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="{{ route('admin.laporan.keluar.pdf', $queryExport) }}" class="btn btn-gradient-info btn-icon-text">
+                    <a href="{{ \App\Support\Rute::ke('laporan.keluar.pdf', $queryExport) }}" class="btn btn-gradient-info btn-icon-text">
                         <i class="mdi mdi-file-pdf-box"></i> PDF
                     </a>
-                    <a href="{{ route('admin.laporan.keluar.excel', $queryExport) }}" class="btn btn-gradient-success btn-icon-text">
+                    <a href="{{ \App\Support\Rute::ke('laporan.keluar.excel', $queryExport) }}" class="btn btn-gradient-success btn-icon-text">
                         <i class="mdi mdi-file-excel-outline"></i> Excel
                     </a>
                 </div>
@@ -34,7 +34,7 @@
             @endif
 
             {{-- FILTER --}}
-            <form method="GET" action="{{ route('admin.laporan.keluar') }}" class="row g-2 align-items-end mb-4">
+            <form method="GET" action="{{ \App\Support\Rute::ke('laporan.keluar') }}" class="row g-2 align-items-end mb-4">
                 <div class="col-md-2">
                     <label class="form-label">Tanggal Dari</label>
                     <input type="date" name="tanggal_dari" value="{{ $filter['tanggal_dari'] ?? '' }}" class="form-control">
@@ -69,7 +69,7 @@
                 </div>
                 <div class="col-12 d-flex gap-2">
                     <button class="btn btn-primary"><i class="mdi mdi-filter"></i> Filter</button>
-                    <a href="{{ route('admin.laporan.keluar') }}" class="btn btn-gradient-warning">
+                    <a href="{{ \App\Support\Rute::ke('laporan.keluar') }}" class="btn btn-gradient-warning">
                         <i class="mdi mdi-reload"></i> Reset
                     </a>
                 </div>

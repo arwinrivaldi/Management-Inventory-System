@@ -1,4 +1,5 @@
 @php
+    use App\Support\Rute;
     use App\Support\TugasPending;
 
     $authUser = auth()->user();
@@ -23,32 +24,31 @@
     $totalTugas = array_sum(array_column($tugas, 'jumlah'));
     $badge = fn (string $kunci) => array_sum(array_column(array_filter($tugas, fn ($t) => $t['kunci'] === $kunci), 'jumlah'));
 
-    $semua = ['ADMIN', 'STAFF', 'SUPERVISOR', 'SUPERVISORPPIC', 'MANAGER'];
-    $gudang = ['ADMIN', 'SUPERVISORPPIC', 'MANAGER'];
-
-    // Satu daftar menu untuk semua role; 'roles' menentukan siapa yang melihatnya.
+    // Satu daftar menu untuk semua role.
+    // 'menu' = kunci hak akses di Rute::AKSES_MENU (null = semua role)
+    // 'rute' = nama route tanpa prefix role, URL-nya dibuat sesuai role & nama user
     $menu = [
         ['section' => 'Menu'],
-        ['label' => 'Dashboard', 'icon' => 'mdi-home-outline', 'url' => url('/dashboard'), 'aktif' => ['dashboard', '*/dashboard'], 'roles' => $semua],
+        ['label' => 'Dashboard', 'icon' => 'mdi-home-outline', 'menu' => null, 'rute' => 'dashboard', 'aktif' => ['dashboard', '*.dashboard']],
 
         ['section' => 'Transaksi'],
-        ['label' => 'Material', 'icon' => 'mdi-cube-outline', 'url' => url('/admin/materials'), 'aktif' => ['admin/materials*'], 'roles' => $gudang],
-        ['label' => 'Barang Masuk', 'icon' => 'mdi-tray-arrow-down', 'url' => route('admin.barang-masuk.index'), 'aktif' => ['admin/barang-masuk*', 'admin/scan/*'], 'roles' => ['ADMIN', 'SUPERVISOR', 'SUPERVISORPPIC', 'MANAGER']],
-        ['label' => 'Barang Keluar', 'icon' => 'mdi-tray-arrow-up', 'url' => route('admin.barang-keluar.index'), 'aktif' => ['admin/barang-keluar*'], 'roles' => ['ADMIN', 'SUPERVISOR', 'SUPERVISORPPIC', 'MANAGER'], 'badge' => 'barang_keluar'],
-        ['label' => 'Bon Permintaan', 'icon' => 'mdi-file-document-edit-outline', 'url' => route('admin.bon-permintaan.index'), 'aktif' => ['admin/bon-permintaan*'], 'roles' => $semua, 'badge' => 'bon'],
-        ['label' => 'Stock Opname', 'icon' => 'mdi-clipboard-check-outline', 'url' => route('admin.stock-opname.index'), 'aktif' => ['admin/stock-opname*'], 'roles' => $gudang, 'badge' => 'opname'],
+        ['label' => 'Material', 'icon' => 'mdi-cube-outline', 'menu' => 'material', 'rute' => 'materials.index', 'aktif' => ['*.materials.*']],
+        ['label' => 'Barang Masuk', 'icon' => 'mdi-tray-arrow-down', 'menu' => 'barang-masuk', 'rute' => 'barang-masuk.index', 'aktif' => ['*.barang-masuk.*']],
+        ['label' => 'Barang Keluar', 'icon' => 'mdi-tray-arrow-up', 'menu' => 'barang-keluar', 'rute' => 'barang-keluar.index', 'aktif' => ['*.barang-keluar.*'], 'badge' => 'barang_keluar'],
+        ['label' => 'Bon Permintaan', 'icon' => 'mdi-file-document-edit-outline', 'menu' => 'bon-permintaan', 'rute' => 'bon-permintaan.index', 'aktif' => ['*.bon-permintaan.*'], 'badge' => 'bon'],
+        ['label' => 'Stock Opname', 'icon' => 'mdi-clipboard-check-outline', 'menu' => 'stock-opname', 'rute' => 'stock-opname.index', 'aktif' => ['*.stock-opname.*'], 'badge' => 'opname'],
 
         ['section' => 'Laporan'],
-        ['label' => 'Laporan Barang Masuk', 'icon' => 'mdi-file-download-outline', 'url' => route('admin.laporan.masuk'), 'aktif' => ['admin/laporan/barang-masuk*'], 'roles' => $gudang],
-        ['label' => 'Laporan Barang Keluar', 'icon' => 'mdi-file-upload-outline', 'url' => route('admin.laporan.keluar'), 'aktif' => ['admin/laporan/barang-keluar*'], 'roles' => $gudang],
-        ['label' => 'Kartu Stok', 'icon' => 'mdi-book-open-variant', 'url' => route('admin.kartu-stok.index'), 'aktif' => ['admin/kartu-stok*'], 'roles' => $gudang],
+        ['label' => 'Laporan Barang Masuk', 'icon' => 'mdi-file-download-outline', 'menu' => 'laporan', 'rute' => 'laporan.masuk', 'aktif' => ['*.laporan.masuk*']],
+        ['label' => 'Laporan Barang Keluar', 'icon' => 'mdi-file-upload-outline', 'menu' => 'laporan', 'rute' => 'laporan.keluar', 'aktif' => ['*.laporan.keluar*']],
+        ['label' => 'Kartu Stok', 'icon' => 'mdi-book-open-variant', 'menu' => 'kartu-stok', 'rute' => 'kartu-stok.index', 'aktif' => ['*.kartu-stok.*']],
 
         ['section' => 'Master'],
-        ['label' => 'Vendor', 'icon' => 'mdi-store-outline', 'url' => url('/admin/suppliers'), 'aktif' => ['admin/suppliers*'], 'roles' => $gudang],
-        ['label' => 'Pegawai Plant', 'icon' => 'mdi-account-group-outline', 'url' => url('/admin/users'), 'aktif' => ['admin/users*'], 'roles' => ['ADMIN']],
+        ['label' => 'Vendor', 'icon' => 'mdi-store-outline', 'menu' => 'vendor', 'rute' => 'suppliers.index', 'aktif' => ['*.suppliers.*']],
+        ['label' => 'Pegawai Plant', 'icon' => 'mdi-account-group-outline', 'menu' => 'pegawai', 'rute' => 'users.index', 'aktif' => ['*.users.*']],
     ];
 
-    // Saring sesuai role, lalu buang judul section yang tidak punya item
+    // Saring sesuai hak akses role, lalu buang judul section yang tidak punya item
     $menuTampil = [];
     $sectionTertunda = null;
     foreach ($menu as $item) {
@@ -56,14 +56,15 @@
             $sectionTertunda = $item;
             continue;
         }
-        if (! in_array($role, $item['roles'], true)) {
+        if ($item['menu'] !== null && ! Rute::boleh($item['menu'], $authUser)) {
             continue;
         }
         if ($sectionTertunda) {
             $menuTampil[] = $sectionTertunda;
             $sectionTertunda = null;
         }
-        $item['active'] = request()->is(...$item['aktif']);
+        $item['url'] = Rute::ke($item['rute']);
+        $item['active'] = request()->routeIs(...$item['aktif']);
         $menuTampil[] = $item;
     }
 
@@ -275,6 +276,99 @@
             });
 
             pasangTooltip();
+        })();
+    </script>
+
+    <script>
+        /*
+         * Popup konfirmasi global (SweetAlert2).
+         * Pakai di <form> dengan atribut:
+         *   data-konfirmasi="hapus|approve|reject|simpan"
+         *   data-judul="..."           judul popup (opsional)
+         *   data-pesan="..."           teks utama
+         *   data-info="..."            catatan kecil di bawah (opsional)
+         *   data-alasan="nama_input"   (reject) wajib isi alasan, disalin ke input hidden ini
+         * Dari JS: window.konfirmasi({ tipe, judul, pesan, info }) -> Promise<boolean>
+         */
+        (function () {
+            const TIPE = {
+                hapus:   { icon: 'warning',  judul: 'Hapus data?',        tombol: 'Ya, hapus',     warna: '#e5534b' },
+                approve: { icon: 'question', judul: 'Setujui dokumen?',   tombol: 'Ya, setujui',   warna: '#1f9e8f' },
+                reject:  { icon: 'warning',  judul: 'Tolak dokumen?',     tombol: 'Ya, tolak',     warna: '#e5534b' },
+                simpan:  { icon: 'question', judul: 'Simpan data?',       tombol: 'Ya, simpan',    warna: '#1f9e8f' },
+            };
+
+            function isiHtml(pesan, info) {
+                const wrap = document.createElement('div');
+                if (pesan) {
+                    const p = document.createElement('div');
+                    p.textContent = pesan;
+                    wrap.appendChild(p);
+                }
+                if (info) {
+                    const s = document.createElement('div');
+                    s.className = 'small text-muted mt-2';
+                    s.textContent = info;
+                    wrap.appendChild(s);
+                }
+                return wrap;
+            }
+
+            function bukaPopup(opsi) {
+                const t = TIPE[opsi.tipe] || TIPE.approve;
+                const config = {
+                    icon: t.icon,
+                    title: opsi.judul || t.judul,
+                    html: isiHtml(opsi.pesan, opsi.info),
+                    showCancelButton: true,
+                    confirmButtonText: opsi.tombol || t.tombol,
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: t.warna,
+                    cancelButtonColor: '#8a98a8',
+                    reverseButtons: true,
+                    focusCancel: opsi.tipe === 'hapus' || opsi.tipe === 'reject',
+                };
+
+                if (opsi.minta_alasan) {
+                    Object.assign(config, {
+                        input: 'textarea',
+                        inputLabel: 'Alasan',
+                        inputPlaceholder: 'Tulis alasan penolakan...',
+                        inputAttributes: { maxlength: 500 },
+                        inputValidator: (v) => (!v || !v.trim()) ? 'Alasan wajib diisi.' : undefined,
+                    });
+                }
+
+                return Swal.fire(config);
+            }
+
+            window.konfirmasi = (opsi) => bukaPopup(opsi).then((r) => r.isConfirmed);
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form.matches('form[data-konfirmasi]') || form.dataset.terkonfirmasi === '1') return;
+
+                e.preventDefault();
+
+                bukaPopup({
+                    tipe: form.dataset.konfirmasi,
+                    judul: form.dataset.judul,
+                    pesan: form.dataset.pesan,
+                    info: form.dataset.info,
+                    minta_alasan: !!form.dataset.alasan,
+                }).then((r) => {
+                    if (!r.isConfirmed) return;
+
+                    if (form.dataset.alasan) {
+                        form.querySelector(`[name="${form.dataset.alasan}"]`).value = r.value.trim();
+                    }
+
+                    form.dataset.terkonfirmasi = '1';
+                    form.querySelectorAll('button[type=submit], button:not([type])').forEach((b) => b.disabled = true);
+                    Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    HTMLFormElement.prototype.submit.call(form);
+                });
+            });
         })();
     </script>
 

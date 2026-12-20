@@ -11,7 +11,7 @@
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
 
-                            <form action="{{ route('admin.suppliers.store') }}" method="POST">
+                            <form action="{{ \App\Support\Rute::ke('suppliers.store') }}" method="POST">
                                 @csrf
                                 <div class="modal-header">
                                     <h5 class="modal-title">Tambah Supplier </h5>
@@ -87,11 +87,14 @@
                                         <i class="bi bi-clipboard-minus"></i>
                                         </i>
                                     </button>
-                                    <form action="{{ route('admin.suppliers.destroy', $s->id) }}" method="POST"
-                                        class="delete-form" style="display:inline-block;">
+                                    <form action="{{ \App\Support\Rute::ke('suppliers.destroy', $s->id) }}" method="POST"
+                                        class="delete-form" style="display:inline-block;"
+                                        data-konfirmasi="hapus" data-judul="Hapus vendor?"
+                                        data-pesan="Vendor {{ $s->nama_supplier }} akan dihapus permanen."
+                                        data-info="Tindakan ini tidak bisa dibatalkan.">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="button"
+                                        <button type="submit"
                                             class="btn btn-gradient-danger btn-rounded btn-icon-text btn-delete">
                                             <i class="bi bi-trash"></i>
                                         </button>
@@ -104,7 +107,7 @@
                                 aria-labelledby="editSupplierModalLabel{{ $s->id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
-                                        <form action="{{ route('admin.suppliers.update', $s->id) }}" method="POST"
+                                        <form action="{{ \App\Support\Rute::ke('suppliers.update', $s->id) }}" method="POST"
                                             enctype="multipart/form-data">
                                             @csrf
                                             @method('PUT')
@@ -151,35 +154,3 @@
     </div>
 @endsection
 
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        document.querySelectorAll(".btn-delete").forEach(button => {
-
-            button.addEventListener("click", function() {
-
-                let form = this.closest("form");
-
-                Swal.fire({
-                    title: "Yakin ingin menghapus?",
-                    text: "Data supplier akan dihapus permanen!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#d33",
-                    cancelButtonColor: "#3085d6",
-                    confirmButtonText: "Ya, hapus!",
-                    cancelButtonText: "Batal"
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-
-                });
-
-            });
-
-        });
-
-    });
-</script>

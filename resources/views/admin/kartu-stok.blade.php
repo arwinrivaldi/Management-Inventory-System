@@ -20,7 +20,7 @@
                         @endisset
                     </h4>
                     @isset($material)
-                        <a href="{{ route('admin.kartu-stok.index', ['tanggal_dari' => $tanggalDari->toDateString(), 'tanggal_sampai' => $tanggalSampai->toDateString()]) }}"
+                        <a href="{{ \App\Support\Rute::ke('kartu-stok.index', ['tanggal_dari' => $tanggalDari->toDateString(), 'tanggal_sampai' => $tanggalSampai->toDateString()]) }}"
                             class="btn btn-outline-secondary btn-sm d-print-none">
                             <i class="mdi mdi-arrow-left"></i> Kembali ke Ringkasan
                         </a>
@@ -38,7 +38,7 @@
                 @endif
 
                 {{-- FILTER --}}
-                <form method="GET" action="{{ route('admin.kartu-stok.index') }}" class="row g-2 align-items-end mb-4 d-print-none">
+                <form method="GET" action="{{ \App\Support\Rute::ke('kartu-stok.index') }}" class="row g-2 align-items-end mb-4 d-print-none">
                     <div class="col-md-4">
                         <label class="form-label">Material</label>
                         <select name="material_id" class="form-select">
@@ -109,7 +109,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <a href="{{ route('admin.kartu-stok.index', ['material_id' => $r->material->id, 'tanggal_dari' => $tanggalDari->toDateString(), 'tanggal_sampai' => $tanggalSampai->toDateString()]) }}"
+                                            <a href="{{ \App\Support\Rute::ke('kartu-stok.index', ['material_id' => $r->material->id, 'tanggal_dari' => $tanggalDari->toDateString(), 'tanggal_sampai' => $tanggalSampai->toDateString()]) }}"
                                                 class="btn btn-sm btn-outline-primary">Kartu Stok</a>
                                         </td>
                                     </tr>

@@ -3,10 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class BarangMasuk extends Model
 {
     protected $table = 'barang_masuk';
+
+    public static function rute(string $aksi, mixed $parameter = []): string
+    {
+        return \App\Support\Rute::ke('barang-masuk.' . $aksi, $parameter);
+    }
 
     protected $fillable = [
         'tanggal',

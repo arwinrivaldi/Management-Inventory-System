@@ -3,10 +3,30 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class BonPermintaan extends Model
 {
     protected $table = 'bon_permintaan';
+
+    /**
+     * URL menu Bon Permintaan sesuai role & nama user yang login,
+     * mis. /staff/andi/bon-permintaan (lihat App\Support\Rute).
+     *
+     * Contoh: BonPermintaan::rute('index'), BonPermintaan::rute('print', $bon->id)
+     */
+    public static function rute(string $aksi, mixed $parameter = []): string
+    {
+        return \App\Support\Rute::ke('bon-permintaan.' . $aksi, $parameter);
+    }
+
+    /** Role yang boleh membuat BON (pemohon). Role lain hanya melihat & approve. */
+    public const ROLE_PEMBUAT = ['ADMIN', 'STAFF'];
+
+    public static function userBisaBuat(?User $user): bool
+    {
+        return $user && in_array(strtoupper((string) $user->role), self::ROLE_PEMBUAT, true);
+    }
 
     /**
      * Urutan approval BON Permintaan.
@@ -126,6 +146,7 @@ class BonPermintaan extends Model
             return false;
         }
 
+        // Tahap Pemohon: hanya STAFF yang membuat BON ini (namanya tercatat sebagai pemohon)
         if ($step['match_assignee']) {
             return strcasecmp(trim((string) $this->{$step['assignee']}), trim((string) $user->name)) === 0;
         }
@@ -155,6 +176,26 @@ class BonPermintaan extends Model
             return 'Menunggu ' . $step['label'];
         }
 
-        return $this->barangKeluar ? 'Diproses Barang Keluar' : 'Approved';
+        if (! $this->barangKeluar) {
+            return 'Approved';
+        }
+
+        // Barang Keluar sudah di-approve Manager = stok sudah dikeluarkan
+        return $this->barangKeluar->approve_manager ? 'Selesai' : 'Diproses Barang Keluar';
+    }
+
+    public function statusBadge(): string
+    {
+        return match (true) {
+            $this->nextApprovalStep() !== null => 'bg-warning',
+            ! $this->barangKeluar => 'bg-info',
+            (bool) $this->barangKeluar->approve_manager => 'bg-success',
+            default => 'bg-primary',
+        };
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

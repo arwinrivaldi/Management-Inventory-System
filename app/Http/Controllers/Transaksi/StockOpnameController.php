@@ -113,7 +113,7 @@ class StockOpnameController extends Controller
         }
 
         return redirect()
-            ->route('admin.stock-opname.index')
+            ->route(\App\Support\Rute::nama('stock-opname.index'))
             ->with('success', "Stock opname {$nomor} berhasil disimpan dan menunggu approval Manager.");
     }
 

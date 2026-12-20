@@ -9,6 +9,7 @@ class BonPermintaanDetail extends Model
     protected $fillable = [
 
         'bon_permintaan_id',
+        'material_id',
         'kode_barang_sap',
         'nama_barang',
         'satuan',

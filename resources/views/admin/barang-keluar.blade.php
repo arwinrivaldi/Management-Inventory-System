@@ -6,7 +6,7 @@
             <div class="card-body">
                 <h3 class="card-title">Input Barang Keluar</h3>
                 <br>
-                <form class="forms-sample" action="{{ route('admin.barang-keluar.store') }}" method="POST">
+                <form class="forms-sample" action="{{ \App\Support\Rute::ke('barang-keluar.store') }}" method="POST">
                     @csrf
                     <div class="form-group">
                         <label>Tanggal</label>
@@ -294,15 +294,18 @@
                                                         View
                                                     </button>
 
-                                                    <a href="{{ route('admin.barang-keluar.print', $bk->id) }}"
+                                                    <a href="{{ \App\Support\Rute::ke('barang-keluar.print', $bk->id) }}"
                                                         class="btn btn-success btn-sm" target="_blank">
                                                         Print
                                                     </a>
 
                                                     {{-- ADMIN --}}
                                                     @if (auth()->user()->role == 'ADMIN' && !$bk->approve_admin)
-                                                        <form action="{{ route('admin.barang-keluar.approve', $bk->id) }}"
-                                                            method="POST" class="d-inline">
+                                                        <form action="{{ \App\Support\Rute::ke('barang-keluar.approve', $bk->id) }}"
+                                                            method="POST" class="d-inline"
+                                                            data-konfirmasi="approve" data-judul="Approve Admin Gudang?"
+                                                            data-pesan="Setujui Barang Keluar {{ $bk->no_bon }}?"
+                                                            data-info="Selanjutnya diteruskan ke Kasie PPIC.">
                                                             @csrf
                                                             <button class="btn btn-success btn-sm">Approve Admin</button>
                                                         </form>
@@ -310,8 +313,11 @@
 
                                                     {{-- PPIC --}}
                                                     @if (auth()->user()->role == 'SUPERVISORPPIC' && $bk->approve_admin && !$bk->approve_kasie_ppic)
-                                                        <form action="{{ route('admin.barang-keluar.approve', $bk->id) }}"
-                                                            method="POST" class="d-inline">
+                                                        <form action="{{ \App\Support\Rute::ke('barang-keluar.approve', $bk->id) }}"
+                                                            method="POST" class="d-inline"
+                                                            data-konfirmasi="approve" data-judul="Approve Kasie PPIC?"
+                                                            data-pesan="Setujui Barang Keluar {{ $bk->no_bon }}?"
+                                                            data-info="Selanjutnya diteruskan ke Kasie Pemohon.">
                                                             @csrf
                                                             <button class="btn btn-warning btn-sm">Approve PPIC</button>
                                                         </form>
@@ -319,8 +325,11 @@
 
                                                     {{-- KASIE PEMOHON --}}
                                                     @if (auth()->user()->role == 'SUPERVISOR' && $bk->approve_kasie_ppic && !$bk->approve_kasie_pemohon)
-                                                        <form action="{{ route('admin.barang-keluar.approve', $bk->id) }}"
-                                                            method="POST" class="d-inline">
+                                                        <form action="{{ \App\Support\Rute::ke('barang-keluar.approve', $bk->id) }}"
+                                                            method="POST" class="d-inline"
+                                                            data-konfirmasi="approve" data-judul="Approve Kasie Pemohon?"
+                                                            data-pesan="Setujui Barang Keluar {{ $bk->no_bon }}?"
+                                                            data-info="Selanjutnya diteruskan ke Manager.">
                                                             @csrf
                                                             <button class="btn btn-primary btn-sm">Approve Kasie
                                                                 Pemohon</button>
@@ -329,8 +338,11 @@
 
                                                     {{-- MANAGER --}}
                                                     @if (auth()->user()->role == 'MANAGER' && $bk->approve_kasie_pemohon && !$bk->approve_manager)
-                                                        <form action="{{ route('admin.barang-keluar.approve', $bk->id) }}"
-                                                            method="POST" class="d-inline">
+                                                        <form action="{{ \App\Support\Rute::ke('barang-keluar.approve', $bk->id) }}"
+                                                            method="POST" class="d-inline"
+                                                            data-konfirmasi="approve" data-judul="Approve Manager?"
+                                                            data-pesan="Setujui Barang Keluar {{ $bk->no_bon }}?"
+                                                            data-info="Ini approval terakhir: stok material langsung dikurangi dan BON ditandai Selesai.">
                                                             @csrf
                                                             <button class="btn btn-dark btn-sm">Approve Manager</button>
                                                         </form>
@@ -467,11 +479,55 @@
 
         /*
         |--------------------------------------------------------------------------
+        | ISI OTOMATIS DARI BON (material, qty, satuan dari detail BON)
+        |--------------------------------------------------------------------------
+        */
+        @php
+            $itemBon = $bon
+                ? $bon->details->whereNotNull('material_id')->map(fn ($d) => [
+                    'material_id' => $d->material_id,
+                    'qty' => $d->volume,
+                    'satuan' => $d->satuan,
+                    'nama' => $d->nama_barang,
+                ])->values()
+                : [];
+        @endphp
+        document.addEventListener('DOMContentLoaded', function() {
+            const itemBon = @json($itemBon);
+            if (!itemBon.length) return;
+
+            const pilih = (select, value) => {
+                if (!select || value === null || value === undefined || value === '') return;
+                const v = String(value);
+                let opt = Array.from(select.options).find(o => o.value.toLowerCase() === v.toLowerCase());
+                if (!opt) {
+                    opt = new Option(v, v);
+                    select.add(opt);
+                }
+                select.value = opt.value;
+            };
+
+            const firstRow = document.querySelector('#detail .material-row');
+            itemBon.forEach((item, i) => {
+                const row = i === 0 ? firstRow : addRow();
+                pilih(row.querySelector('[name="material_id[]"]'), item.material_id);
+                pilih(row.querySelector('[name="satuan[]"]'), item.satuan);
+                row.querySelector('[name="qty[]"]').value = item.qty ?? '';
+                row.dataset.dariBon = '1';
+                row.querySelector('.label-scan').innerHTML =
+                    '<span class="text-primary"><i class="mdi mdi-file-document-outline"></i> Dari BON: ' +
+                    item.nama + ' &mdash; ' + (item.qty ?? '-') + ' ' + (item.satuan ?? '') +
+                    '. Scan label untuk mengisi No Batch.</span>';
+            });
+        });
+
+        /*
+        |--------------------------------------------------------------------------
         | SCAN LABEL BARANG MASUK
         |--------------------------------------------------------------------------
         */
         (function() {
-            const scanUrl = @json(route('admin.barang-keluar.scan-label'));
+            const scanUrl = @json(\App\Support\Rute::ke('barang-keluar.scan-label'));
             const input = document.getElementById('scanInput');
             const pesan = document.getElementById('scanPesan');
             if (!input) return;
@@ -533,8 +589,11 @@
                         return;
                     }
 
-                    // Pakai baris yang materialnya masih kosong, kalau tidak ada buat baris baru.
-                    let row = rows.find(r => !r.querySelector('[name="material_id[]"]').value);
+                    // Utamakan baris (mis. dari BON) dengan material yang sama & belum ada label,
+                    // lalu baris yang materialnya masih kosong, kalau tidak ada buat baris baru.
+                    let row = rows.find(r => r.querySelector('[name="material_id[]"]').value == data.material_id &&
+                            !r.querySelector('.input-label-id').value) ||
+                        rows.find(r => !r.querySelector('[name="material_id[]"]').value);
                     if (!row) row = addRow();
 
                     isiBaris(row, data);
@@ -610,20 +669,15 @@
             document.getElementById('btnTutupKamera').addEventListener('click', tutupKamera);
         })();
 
-        function removeRow(button) {
+        async function removeRow(button) {
 
-            if (confirm('Yakin ingin menghapus material ini?')) {
+            if (document.getElementById('detail').querySelectorAll('.material-row').length <= 1) {
+                Swal.fire({ icon: 'info', title: 'Tidak bisa dihapus', text: 'Minimal 1 material harus ada.', confirmButtonColor: '#1f9e8f' });
+                return;
+            }
 
-                let row = button.closest('.material-row');
-                let container = document.getElementById('detail');
-                let rows = container.querySelectorAll('.material-row');
-
-                if (rows.length > 1) {
-                    row.remove();
-                } else {
-                    alert("Minimal Lebih dari 1 material.");
-                }
-
+            if (await konfirmasi({ tipe: 'hapus', judul: 'Hapus baris material?', pesan: 'Baris material ini akan dihapus dari form.' })) {
+                button.closest('.material-row').remove();
             }
         }
 
@@ -635,7 +689,7 @@
 
                     let id = this.dataset.id;
 
-                    fetch(`/admin/barang-keluar/${id}/detail`)
+                    fetch(@json(\App\Support\Rute::ke('barang-keluar.detail', '__ID__')).replace('__ID__', id))
                         .then(response => response.json())
                         .then(data => {
 

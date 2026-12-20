@@ -85,7 +85,7 @@ class BarangKeluarController extends Controller
 
         if ($alasan = $this->alasanBonTidakBisaDiproses($bon)) {
             return redirect()
-                ->route('admin.bon-permintaan.index')
+                ->route(\App\Support\Rute::nama('bon-permintaan.index'))
                 ->with('error', $alasan);
         }
 
@@ -232,6 +232,8 @@ class BarangKeluarController extends Controller
                 'user_id' => auth()->id(),
             ]);
 
+            $bon->update(['status' => 'processed']);
+
             /*
             |--------------------------------------------------
             | DETAIL BARANG KELUAR
@@ -367,7 +369,7 @@ class BarangKeluarController extends Controller
             }
 
             return redirect()
-                ->route('admin.barang-keluar.index')
+                ->route(\App\Support\Rute::nama('barang-keluar.index'))
                 ->with('success', 'Barang berhasil dikeluarkan');
         } catch (\Exception $e) {
 
@@ -742,7 +744,16 @@ public function approveBarangKeluar($id)
                 $transaksi->update([
                     'approve_manager' => 1,
                     'signed_manager_at' => now(),
+                    'status' => BarangKeluar::STATUS_APPROVED,
+                    'approved_by' => auth()->id(),
+                    'approved_at' => now(),
                 ]);
+
+                // BON asal ikut ditandai selesai
+                if ($transaksi->bon_permintaan_id) {
+                    BonPermintaan::whereKey($transaksi->bon_permintaan_id)
+                        ->update(['status' => 'completed']);
+                }
             });
 
         } catch (\Throwable $e) {

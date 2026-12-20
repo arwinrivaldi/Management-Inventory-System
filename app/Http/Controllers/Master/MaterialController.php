@@ -64,7 +64,7 @@ class MaterialController extends Controller
             'stok' => 0,
         ]);
 
-        return redirect()->route('admin.materials.index')
+        return redirect()->route(\App\Support\Rute::nama('materials.index'))
             ->with('success', 'Material berhasil ditambahkan');
     }
 
@@ -111,7 +111,7 @@ class MaterialController extends Controller
             'minimum_stock' => $request->minimum_stock,
         ]);
 
-        return redirect()->route('admin.materials.index')
+        return redirect()->route(\App\Support\Rute::nama('materials.index'))
             ->with('success', 'Material berhasil diupdate');
     }
 
@@ -119,7 +119,7 @@ class MaterialController extends Controller
     {
         Material::query()->whereKey($material->id)->delete();
 
-        return redirect()->route('admin.materials.index')
+        return redirect()->route(\App\Support\Rute::nama('materials.index'))
             ->with('success', 'Material berhasil dihapus');
     }
 

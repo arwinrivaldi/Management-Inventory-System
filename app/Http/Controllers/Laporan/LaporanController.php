@@ -23,7 +23,7 @@ class LaporanController extends Controller
     /** URL lama /admin/laporan diarahkan ke laporan barang masuk. */
     public function index(Request $request)
     {
-        return redirect()->route('admin.laporan.masuk', $request->query());
+        return redirect()->route(\App\Support\Rute::nama('laporan.masuk'), $request->query());
     }
 
     /* ------------------------------------------------------------------ */

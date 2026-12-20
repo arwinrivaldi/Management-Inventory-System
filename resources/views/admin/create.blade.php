@@ -11,7 +11,7 @@
             <p><strong>No BON :</strong> {{ $bon->nomor }}</p>
             <p><strong>Pemohon :</strong> {{ $bon->pemohon }}</p>
 
-            <form action="{{ route('admin.barang-keluar.store') }}" method="POST">
+            <form action="{{ \App\Support\Rute::ke('barang-keluar.store') }}" method="POST">
 
                 @csrf
 

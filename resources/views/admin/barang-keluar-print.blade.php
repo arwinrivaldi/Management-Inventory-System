@@ -246,17 +246,17 @@
 
         <tr>
             <td align="center">
-                ( {{ $keluar->bonPermintaan->manager }} )<br>
+                ( {{ $keluar->bonPermintaan->manager ?? '-' }} )<br>
                 Manager Unit Operasional
             </td>
 
             <td align="center">
-                ( {{ $keluar->bonPermintaan->kepala_seksi }} )<br>
+                ( {{ $keluar->bonPermintaan->kepala_seksi ?? '-' }} )<br>
                 Kepala Seksi Pemohon
             </td>
 
             <td align="center">
-                ( {{ $keluar->bonPermintaan->ppic }} )<br>
+                ( {{ $keluar->bonPermintaan->ppic ?? '-' }} )<br>
                 Kepala Seksi PPIC/Pengadaan
             </td>
 

@@ -16,101 +16,91 @@ use App\Http\Controllers\Transaksi\BonPermintaanController;
 use App\Http\Controllers\Transaksi\StockOpnameController;
 use App\Http\Controllers\UserController;
 use App\Services\TelegramService;
-use Illuminate\Support\Facades\Auth;
+use App\Support\Rute;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Redirect Dashboard Based On Role
+| Pola URL: /{role}/{nama-user}/{menu}
 |--------------------------------------------------------------------------
+| Contoh: /manager/budi-santoso/bon-permintaan
+|         /staff/andi/bon-permintaan/12/print
+|
+| Hak akses menu per role diatur di App\Support\Rute::AKSES_MENU.
+| Route sebuah menu HANYA didaftarkan untuk role yang boleh, jadi role lain
+| otomatis mendapat 404/403 walaupun mengetik URL-nya langsung.
+| Nama route: {role}.{menu}.{aksi}, mis. manager.barang-keluar.detail
+| Di view/controller cukup pakai Rute::ke('barang-keluar.detail', $id).
 */
 
-Route::middleware(['auth'])->get('/dashboard', function () {
+/** Route per menu (tanpa prefix). */
+$menuRute = [
 
-    return match (Auth::user()->role) {
-        'ADMIN' => redirect()->route('admin.dashboard'),
-        'STAFF' => redirect()->route('staff.dashboard'),
-        'SUPERVISOR' => redirect()->route('supervisor.dashboard'),
-        'SUPERVISORPPIC' => redirect()->route('supervisorppic.dashboard'),
-        'MANAGER' => redirect()->route('manager.dashboard'),
-        default => abort(403),
-    };
-
-})->name('dashboard');
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN ROUTES
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:ADMIN,SUPERVISOR,SUPERVISORPPIC,MANAGER,STAFF'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        Route::get('/dashboard', [AdminController::class, 'dashboard'])
-            ->name('dashboard');
-
+    'material' => function () {
         Route::resource('materials', MaterialController::class);
-        Route::resource('suppliers', SupplierController::class);
-        Route::resource('users', UserController::class);
+    },
 
+    'barang-masuk' => function () {
         Route::resource('barang-masuk', BarangMasukController::class);
         Route::get('barang-masuk/{id}/detail', [BarangMasukController::class, 'detail'])->name('barang-masuk.detail');
         Route::get('barang-masuk/detail/{id}/print', [BarangMasukController::class, 'printDetail'])->name('barang-masuk.print');
-        Route::get('/barang-masuk/{id}/print-all', [BarangMasukController::class, 'printAll'])->name('barang-masuk.print-all');
-        Route::get('/scan/material/{barcode}', [BarangMasukController::class, 'scanMaterial'])->name('barang-masuk.scan-material');
-        Route::get('/barang-keluar-scan', [BarangKeluarController::class, 'scanLabel'])->name('barang-keluar.scan-label');
+        Route::get('barang-masuk/{id}/print-all', [BarangMasukController::class, 'printAll'])->name('barang-masuk.print-all');
+        Route::get('scan/material/{barcode}', [BarangMasukController::class, 'scanMaterial'])->name('barang-masuk.scan-material');
+    },
+
+    'barang-keluar' => function () {
+        Route::get('barang-keluar-scan', [BarangKeluarController::class, 'scanLabel'])->name('barang-keluar.scan-label');
         Route::resource('barang-keluar', BarangKeluarController::class)
             ->except(['create', 'edit', 'update', 'destroy']);
         Route::get('barang-keluar/{id}/detail', [BarangKeluarController::class, 'detail'])->name('barang-keluar.detail');
         Route::get('barang-keluar/{id}/print', [BarangKeluarController::class, 'print'])->name('barang-keluar.print');
         Route::get('barang-keluar/create/{id}', [BarangKeluarController::class, 'create'])->name('barang-keluar.create');
         Route::post('barang-keluar/{id}/approve', [BarangKeluarController::class, 'approveBarangKeluar'])->name('barang-keluar.approve');
-        // Laporan: URL lama /laporan diarahkan ke laporan barang masuk
-        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-        Route::get('/laporan/barang-masuk', [LaporanController::class, 'masuk'])->name('laporan.masuk');
-        Route::get('/laporan/barang-masuk/pdf', [LaporanController::class, 'masukPdf'])->name('laporan.masuk.pdf');
-        Route::get('/laporan/barang-masuk/excel', [LaporanController::class, 'masukExcel'])->name('laporan.masuk.excel');
-        Route::get('/laporan/barang-keluar', [LaporanController::class, 'keluar'])->name('laporan.keluar');
-        Route::get('/laporan/barang-keluar/pdf', [LaporanController::class, 'keluarPdf'])->name('laporan.keluar.pdf');
-        Route::get('/laporan/barang-keluar/excel', [LaporanController::class, 'keluarExcel'])->name('laporan.keluar.excel');
+    },
 
-        Route::get('/kartu-stok', [KartuStokController::class, 'index'])
-            ->name('kartu-stok.index');
-
-        Route::get('/stock-opname', [StockOpnameController::class, 'index'])->name('stock-opname.index');
-        Route::post('/stock-opname', [StockOpnameController::class, 'store'])->name('stock-opname.store');
-        Route::post('/stock-opname/{id}/approve', [StockOpnameController::class, 'approve'])->name('stock-opname.approve');
-        Route::post('/stock-opname/{id}/reject', [StockOpnameController::class, 'reject'])->name('stock-opname.reject');
-        Route::delete('/stock-opname/{id}', [StockOpnameController::class, 'destroy'])->name('stock-opname.destroy');
-
+    'bon-permintaan' => function () {
         Route::resource('bon-permintaan', BonPermintaanController::class)
             ->only(['index', 'store', 'destroy']);
         Route::get('bon-permintaan/{id}/detail', [BonPermintaanController::class, 'bonDetail'])->name('bon-permintaan.detail');
         Route::get('bon-permintaan/{id}/print', [BonPermintaanController::class, 'printBon'])->name('bon-permintaan.print');
         Route::post('bon-permintaan/{id}/approve', [BonPermintaanController::class, 'approve'])->name('bon-permintaan.approve');
+    },
 
-    });
+    'stock-opname' => function () {
+        Route::get('stock-opname', [StockOpnameController::class, 'index'])->name('stock-opname.index');
+        Route::post('stock-opname', [StockOpnameController::class, 'store'])->name('stock-opname.store');
+        Route::post('stock-opname/{id}/approve', [StockOpnameController::class, 'approve'])->name('stock-opname.approve');
+        Route::post('stock-opname/{id}/reject', [StockOpnameController::class, 'reject'])->name('stock-opname.reject');
+        Route::delete('stock-opname/{id}', [StockOpnameController::class, 'destroy'])->name('stock-opname.destroy');
+    },
 
-    /*
-|--------------------------------------------------------------------------
-| TELEGRAM BOT TEST ROUTE
-|--------------------------------------------------------------------------
-*/
+    'laporan' => function () {
+        // URL /laporan diarahkan ke laporan barang masuk
+        Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/barang-masuk', [LaporanController::class, 'masuk'])->name('laporan.masuk');
+        Route::get('laporan/barang-masuk/pdf', [LaporanController::class, 'masukPdf'])->name('laporan.masuk.pdf');
+        Route::get('laporan/barang-masuk/excel', [LaporanController::class, 'masukExcel'])->name('laporan.masuk.excel');
+        Route::get('laporan/barang-keluar', [LaporanController::class, 'keluar'])->name('laporan.keluar');
+        Route::get('laporan/barang-keluar/pdf', [LaporanController::class, 'keluarPdf'])->name('laporan.keluar.pdf');
+        Route::get('laporan/barang-keluar/excel', [LaporanController::class, 'keluarExcel'])->name('laporan.keluar.excel');
+    },
 
-Route::middleware(['auth', 'role:ADMIN'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
+    'kartu-stok' => function () {
+        Route::get('kartu-stok', [KartuStokController::class, 'index'])->name('kartu-stok.index');
+    },
 
-        Route::get('/test-telegram', function (TelegramService $telegram) {
+    'vendor' => function () {
+        Route::resource('suppliers', SupplierController::class);
+    },
 
+    'pegawai' => function () {
+        Route::resource('users', UserController::class);
+
+        Route::get('test-telegram', function (TelegramService $telegram) {
             $result = $telegram->sendMessage(
                 "🚀 <b>Management System Inventory</b>\n\n" .
                 "Koneksi Telegram Bot berhasil!\n\n" .
-                "Status: Connected"
+                'Status: Connected'
             );
 
             return response()->json([
@@ -118,71 +108,70 @@ Route::middleware(['auth', 'role:ADMIN'])
                 'message' => 'Telegram notification test',
                 'response' => $result,
             ]);
-
         })->name('telegram.test');
+    },
+];
 
-    });
-
-/*
-|--------------------------------------------------------------------------
-| STAFF (PEMOHON) ROUTES
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:STAFF'])
-    ->prefix('staff')
-    ->name('staff.')
-    ->group(function () {
-
-        Route::get('/dashboard', [StaffController::class, 'dashboard'])->name('dashboard');
-
-        // Bon Permintaan & approval memakai route admin.bon-permintaan.*
-
-    });
+/** Controller dashboard per role. */
+$dashboardRole = [
+    'ADMIN' => AdminController::class,
+    'STAFF' => StaffController::class,
+    'SUPERVISOR' => SupervisorController::class,
+    'SUPERVISORPPIC' => SupervisorPPICController::class,
+    'MANAGER' => ManagerController::class,
+];
 
 /*
 |--------------------------------------------------------------------------
-| SUPERVISOR ROUTES
+| /dashboard -> dashboard sesuai role
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:SUPERVISOR'])
-    ->prefix('supervisor')
-    ->name('supervisor.')
-    ->group(function () {
+Route::middleware('auth')->get('/dashboard', function () {
+    abort_unless(isset(Rute::PREFIX[Rute::role()]), 403);
 
-        Route::get('/dashboard', [SupervisorController::class, 'dashboard'])->name('dashboard');
-
-    });
+    return redirect()->to(Rute::ke('dashboard'));
+})->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
-| SUPERVISOR ROUTES
+| QR label barang masuk (netral, tanpa role)
 |--------------------------------------------------------------------------
+| Label yang dicetak berisi URL ini sehingga bisa discan oleh role mana pun
+| yang punya akses Barang Masuk. /admin/scan/material/... untuk label lama.
 */
-Route::middleware(['auth', 'role:SUPERVISORPPIC'])
-    ->prefix('supervisorppic')
-    ->name('supervisorppic.')
-    ->group(function () {
 
-        Route::get('/dashboard', [SupervisorPPICController::class, 'dashboard'])->name('dashboard');
+$bukaScan = function (string $barcode) {
+    abort_unless(Rute::boleh('barang-masuk'), 403, 'Anda tidak punya akses ke data Barang Masuk.');
 
-    });
+    return redirect()->to(Rute::ke('barang-masuk.scan-material', $barcode));
+};
+
+Route::middleware('auth')->group(function () use ($bukaScan) {
+    Route::get('/scan/{barcode}', $bukaScan)->name('scan.material');
+    Route::get('/admin/scan/material/{barcode}', $bukaScan); // label lama
+});
 
 /*
 |--------------------------------------------------------------------------
-| MANAGER ROUTES
+| Route per role: /{role}/{pengguna}/...
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:MANAGER'])
-    ->prefix('manager')
-    ->name('manager.')
-    ->group(function () {
+foreach (Rute::PREFIX as $role => $prefix) {
+    Route::middleware(['auth', 'role:' . $role])
+        ->prefix($prefix . '/{pengguna}')
+        ->name($prefix . '.')
+        ->group(function () use ($role, $menuRute, $dashboardRole) {
 
-        Route::get('/dashboard', [ManagerController::class, 'dashboard'])->name('dashboard');
+            Route::get('dashboard', [$dashboardRole[$role], 'dashboard'])->name('dashboard');
 
-    });
+            foreach (Rute::menuUntukRole($role) as $menu) {
+                $menuRute[$menu]();
+            }
+        });
+}
+
 /*
 |--------------------------------------------------------------------------
 | PROFILE (SEMUA ROLE BOLEH)

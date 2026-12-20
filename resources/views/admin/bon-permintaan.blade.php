@@ -4,7 +4,7 @@
     <div class="col-12 grid-margin stretch-card">
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title">Input Bon Permintaan</h4>
+                @php $bisaBuatBon = \App\Models\BonPermintaan::userBisaBuat(auth()->user()); @endphp
 
                 @if ($errors->any())
                     <div class="alert alert-danger">
@@ -16,7 +16,11 @@
                     </div>
                 @endif
 
-                <form class="forms-sample" action="{{ route('admin.bon-permintaan.store') }}" method="POST">
+                {{-- Form input hanya untuk STAFF (pemohon); role lain hanya melihat histori & approve --}}
+                @if ($bisaBuatBon)
+                <h4 class="card-title">Input Bon Permintaan</h4>
+
+                <form class="forms-sample" action="{{ \App\Models\BonPermintaan::rute('store') }}" method="POST">
                     @csrf
                     <div class="row mb-3">
                         <div class="col-md-4">
@@ -26,13 +30,9 @@
 
                         <div class="col-md-8">
                             <label>Pemohon</label>
-                            <select name="pemohon" class="form-select" required>
-                                <option value="">-- Pilih Pemohon --</option>
-                                @foreach ($pemohon as $u)
-                                    <option value="{{ $u->name }}">{{ $u->name }} - {{ ucfirst($u->role) }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            {{-- Pemohon = user yang sedang login (diisi otomatis, tidak bisa diubah) --}}
+                            <input type="text" class="form-control bg-light" value="{{ auth()->user()->name }}" readonly>
+                            <small class="text-muted">Otomatis diisi sesuai akun yang login.</small>
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -79,28 +79,35 @@
 
                             <div class="row g-2">
 
+                                {{-- Material diambil dari Master Material; satuan & stok terisi otomatis --}}
+                                <div class="col-lg-3 col-md-6 col-12">
+                                    <label>Material</label>
+                                    <select name="material_id[]" class="form-select pilih-material" required>
+                                        <option value="">-- Pilih Material --</option>
+                                        @foreach ($materials as $m)
+                                            <option value="{{ $m->id }}" data-satuan="{{ $m->satuan }}"
+                                                data-stok="{{ rtrim(rtrim(number_format((float) $m->stok, 3, ',', '.'), '0'), ',') }}"
+                                                data-no="{{ $m->no_material }}">
+                                                {{ $m->nama_material }}{{ $m->no_material ? ' (' . $m->no_material . ')' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <small class="text-muted info-stok">&nbsp;</small>
+                                </div>
+
                                 <div class="col-lg-2 col-md-4 col-6">
                                     <label>Kode SAP</label>
                                     <input type="text" name="kode_barang_sap[]" class="form-control">
                                 </div>
 
-                                <div class="col-lg-3 col-md-4 col-6">
-                                    <label>Nama Barang</label>
-                                    <input type="text" name="nama_barang[]" class="form-control" required>
-                                </div>
-
                                 <div class="col-lg-1 col-md-4 col-6">
                                     <label>Satuan</label>
-                                    <select name="satuan[]" class="form-select">
-                                        <option value="">Satuan</option>
-                                        <option>KG</option>
-                                        <option>PCS</option>
-                                    </select>
+                                    <input type="text" class="form-control bg-light isi-satuan" placeholder="-" readonly>
                                 </div>
 
                                 <div class="col-lg-1 col-md-4 col-6">
                                     <label>Volume</label>
-                                    <input type="number" name="volume[]" class="form-control">
+                                    <input type="number" name="volume[]" class="form-control" step="any" min="0.001" required>
                                 </div>
 
                                 <div class="col-lg-2 col-md-4 col-6">
@@ -144,6 +151,13 @@
                         Simpan BON Permintaan
                     </button>
                 </form>
+                @else
+                    <div class="alert alert-info d-flex gap-2 align-items-start">
+                        <i class="mdi mdi-information-outline fs-5 lh-1"></i>
+                        <span>Bon Permintaan dibuat oleh <strong>Staff (pemohon)</strong>. Di halaman ini Anda dapat
+                            melihat histori dan melakukan approval sesuai tahapan.</span>
+                    </div>
+                @endif
 
                 <div class="card-body">
                     <h4 class="card-title">Histori BON Permintaan</h4>
@@ -180,7 +194,7 @@
                                         </td> --}}
 
                                         <td>
-                                            {{ $b->statusApproval() }}
+                                            <span class="badge {{ $b->statusBadge() }}">{{ $b->statusApproval() }}</span>
                                         </td>
 
                                         <td>
@@ -189,7 +203,7 @@
                                                 View
                                             </button>
 
-                                            <a href="{{ route('admin.bon-permintaan.print', $b->id) }}"
+                                            <a href="{{ \App\Models\BonPermintaan::rute('print', $b->id) }}"
                                                 class="btn btn-outline-success btn-sm" target="_blank">
 
                                                 Print
@@ -198,9 +212,12 @@
 
                                             {{-- Approval bertingkat: Pemohon -> Kasie Pemohon -> Kasie PPIC -> Manager --}}
                                             @if ($b->canBeApprovedBy(auth()->user()))
-                                                <form action="{{ route('admin.bon-permintaan.approve', $b->id) }}"
+                                                <form action="{{ \App\Models\BonPermintaan::rute('approve', $b->id) }}"
                                                     method="POST" class="d-inline"
-                                                    onsubmit="return confirm('Setujui BON {{ $b->nomor }}?')">
+                                                    data-konfirmasi="approve"
+                                                    data-judul="Approve {{ $b->nextApprovalStep()['label'] }}?"
+                                                    data-pesan="Setujui BON {{ $b->nomor }} (pemohon: {{ $b->pemohon }})?"
+                                                    data-info="Setelah disetujui, BON diteruskan ke tahap approval berikutnya.">
                                                     @csrf
                                                     <button type="submit" class="btn btn-success btn-sm">
                                                         Approve {{ $b->nextApprovalStep()['label'] }}
@@ -210,9 +227,12 @@
 
                                             {{-- Hapus: hanya Admin / pembuat, sebelum disetujui Manager --}}
                                             @if ($b->isDeletable() && (strtoupper(auth()->user()->role) == 'ADMIN' || $b->user_id == auth()->id()))
-                                                <form action="{{ route('admin.bon-permintaan.destroy', $b->id) }}"
+                                                <form action="{{ \App\Models\BonPermintaan::rute('destroy', $b->id) }}"
                                                     method="POST" class="d-inline"
-                                                    onsubmit="return confirm('Hapus BON {{ $b->nomor }}?')">
+                                                    data-konfirmasi="hapus"
+                                                    data-judul="Hapus BON?"
+                                                    data-pesan="BON {{ $b->nomor }} beserta detail materialnya akan dihapus."
+                                                    data-info="Tindakan ini tidak bisa dibatalkan.">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-outline-danger btn-sm">
@@ -222,7 +242,7 @@
                                             @endif
 
                                             @if (strtoupper(auth()->user()->role) == 'ADMIN' && $b->isFullyApproved() && !$b->barangKeluar)
-                                                <a href="{{ url('/admin/barang-keluar/create/' . $b->id) }}"
+                                                <a href="{{ \App\Support\Rute::ke('barang-keluar.create', $b->id) }}"
                                                     class="btn btn-warning btn-sm">
 
                                                     Proses Barang Keluar
@@ -310,23 +330,35 @@
             let newRow = firstRow.cloneNode(true);
 
             newRow.querySelectorAll("input").forEach(el => el.value = "");
+            newRow.querySelectorAll("select").forEach(el => el.selectedIndex = 0);
+            newRow.querySelector('.info-stok').innerHTML = '&nbsp;';
 
             container.appendChild(newRow);
 
         }
 
-        function removeRow(button) {
+        // Pilih material -> satuan & info stok terisi otomatis dari Master Material
+        document.addEventListener('change', function(e) {
+            if (!e.target.classList.contains('pilih-material')) return;
 
-            if (confirm('Yakin ingin menghapus material ini?')) {
+            const row = e.target.closest('.material-row');
+            const opsi = e.target.selectedOptions[0];
+            const dipilih = e.target.value !== '';
 
-                let rows = document.querySelectorAll('.material-row');
+            row.querySelector('.isi-satuan').value = dipilih ? (opsi.dataset.satuan || '-') : '';
+            row.querySelector('.info-stok').textContent = dipilih ?
+                `Stok saat ini: ${opsi.dataset.stok} ${opsi.dataset.satuan || ''}` : ' ';
+        });
 
-                if (rows.length > 1) {
-                    button.closest('.material-row').remove();
-                } else {
-                    alert("Minimal 1 material harus ada");
-                }
+        async function removeRow(button) {
 
+            if (document.querySelectorAll('.material-row').length <= 1) {
+                Swal.fire({ icon: 'info', title: 'Tidak bisa dihapus', text: 'Minimal 1 material harus ada.', confirmButtonColor: '#1f9e8f' });
+                return;
+            }
+
+            if (await konfirmasi({ tipe: 'hapus', judul: 'Hapus baris material?', pesan: 'Baris material ini akan dihapus dari form.' })) {
+                button.closest('.material-row').remove();
             }
         }
 
@@ -338,7 +370,7 @@
 
                     let id = this.dataset.id;
 
-                    fetch(`/admin/bon-permintaan/${id}/detail`)
+                    fetch(@json(\App\Models\BonPermintaan::rute('detail', '__ID__')).replace('__ID__', id))
 
                         .then(response => response.json())
 

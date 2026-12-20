@@ -40,7 +40,10 @@
 
                 {{-- FORM INPUT --}}
                 @if ($bisaInput)
-                    <form method="POST" action="{{ route('admin.stock-opname.store') }}" id="formOpname" class="mb-5">
+                    <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.store') }}" id="formOpname" class="mb-5"
+                        data-konfirmasi="simpan" data-judul="Simpan stock opname?"
+                        data-pesan="Hasil hitung fisik akan disimpan sebagai pengajuan."
+                        data-info="Stok baru berubah setelah di-approve Manager.">
                         @csrf
                         <div class="table-responsive">
                             <table class="table table-bordered" id="tabelInput">
@@ -98,8 +101,7 @@
                             <button type="button" class="btn btn-outline-primary" id="tambahBaris">
                                 <i class="mdi mdi-plus"></i> Tambah Material
                             </button>
-                            <button type="submit" class="btn btn-primary"
-                                onclick="return confirm('Simpan hasil stock opname? Stok baru berubah setelah di-approve Manager.')">
+                            <button type="submit" class="btn btn-primary">
                                 <i class="mdi mdi-content-save"></i> Simpan Stock Opname
                             </button>
                         </div>
@@ -107,7 +109,7 @@
                 @endif
 
                 {{-- FILTER --}}
-                <form method="GET" action="{{ route('admin.stock-opname.index') }}" class="row g-2 align-items-end mb-3">
+                <form method="GET" action="{{ \App\Support\Rute::ke('stock-opname.index') }}" class="row g-2 align-items-end mb-3">
                     <div class="col-md-3">
                         <label class="form-label">Status</label>
                         <select name="status" class="form-select">
@@ -193,28 +195,37 @@
                                     </td>
                                     <td class="text-nowrap">
                                         @if ($o->canBeApprovedBy($user))
-                                            <form method="POST" action="{{ route('admin.stock-opname.approve', $o->id) }}" class="d-inline"
-                                                onsubmit="return confirm('Approve opname {{ $o->material->no_material ?? '' }}? Stok akan disesuaikan {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih) }}.')">
+                                            <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.approve', $o->id) }}" class="d-inline"
+                                                data-konfirmasi="approve" data-judul="Approve stock opname?"
+                                                data-pesan="Approve opname {{ $o->material->no_material ?? '' }} - {{ $o->material->nama_material ?? '' }}?"
+                                                data-info="Stok akan disesuaikan {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih) }} dan tercatat di Kartu Stok.">
                                                 @csrf
                                                 <button class="btn btn-sm btn-success">Approve</button>
                                             </form>
                                             @if ($o->nomor)
-                                                <form method="POST" action="{{ route('admin.stock-opname.approve', $o->id) }}" class="d-inline"
-                                                    onsubmit="return confirm('Approve SEMUA baris pending pada {{ $o->nomor }}?')">
+                                                <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.approve', $o->id) }}" class="d-inline"
+                                                    data-konfirmasi="approve" data-judul="Approve semua?"
+                                                    data-pesan="Approve SEMUA baris pending pada {{ $o->nomor }}?"
+                                                    data-info="Stok setiap material pada dokumen ini akan disesuaikan sekaligus.">
                                                     @csrf
                                                     <input type="hidden" name="semua" value="1">
                                                     <button class="btn btn-sm btn-outline-success">Approve semua {{ $o->nomor }}</button>
                                                 </form>
                                             @endif
-                                            <form method="POST" action="{{ route('admin.stock-opname.reject', $o->id) }}" class="d-inline form-reject">
+                                            <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.reject', $o->id) }}" class="d-inline"
+                                                data-konfirmasi="reject" data-judul="Reject stock opname?"
+                                                data-pesan="Tolak opname {{ $o->material->no_material ?? '' }} - {{ $o->material->nama_material ?? '' }}? Stok tidak akan berubah."
+                                                data-alasan="catatan_approval">
                                                 @csrf
                                                 <input type="hidden" name="catatan_approval">
                                                 <button class="btn btn-sm btn-outline-danger">Reject</button>
                                             </form>
                                         @endif
                                         @if ($o->canBeDeletedBy($user))
-                                            <form method="POST" action="{{ route('admin.stock-opname.destroy', $o->id) }}" class="d-inline"
-                                                onsubmit="return confirm('Hapus stock opname ini?')">
+                                            <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.destroy', $o->id) }}" class="d-inline"
+                                                data-konfirmasi="hapus" data-judul="Hapus stock opname?"
+                                                data-pesan="Data opname {{ $o->material->no_material ?? '' }} - {{ $o->material->nama_material ?? '' }} akan dihapus."
+                                                data-info="Tindakan ini tidak bisa dibatalkan.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button class="btn btn-sm btn-outline-secondary">Hapus</button>
@@ -222,7 +233,7 @@
                                         @endif
                                         @if ($o->status === 'APPROVED' && $o->material)
                                             <a class="btn btn-sm btn-outline-primary"
-                                                href="{{ route('admin.kartu-stok.index', ['material_id' => $o->material_id, 'tanggal_dari' => $o->approved_at?->toDateString(), 'tanggal_sampai' => now()->toDateString()]) }}">
+                                                href="{{ \App\Support\Rute::ke('kartu-stok.index', ['material_id' => $o->material_id, 'tanggal_dari' => $o->approved_at?->toDateString(), 'tanggal_sampai' => now()->toDateString()]) }}">
                                                 Kartu Stok
                                             </a>
                                         @endif
@@ -247,18 +258,6 @@
     <script>
         (function () {
             const fmt = (v) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: 3 });
-
-            // Tolak reject tanpa alasan.
-            document.querySelectorAll('.form-reject').forEach((form) => {
-                form.addEventListener('submit', (e) => {
-                    const alasan = prompt('Alasan reject stock opname:');
-                    if (!alasan || !alasan.trim()) {
-                        e.preventDefault();
-                        return;
-                    }
-                    form.querySelector('[name=catatan_approval]').value = alasan.trim();
-                });
-            });
 
             const tbody = document.querySelector('#tabelInput tbody');
             if (!tbody) return;

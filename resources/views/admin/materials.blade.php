@@ -45,7 +45,7 @@
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
 
-                            <form action="{{ route('admin.materials.store') }}" method="POST">
+                            <form action="{{ \App\Support\Rute::ke('materials.store') }}" method="POST">
                                 @csrf
 
                                 <div class="modal-header">
@@ -173,15 +173,18 @@
                                             <i class="bi bi-clipboard-minus"></i>
                                         </button>
 
-                                        <form action="{{ route('admin.materials.destroy', $m->id) }}"
+                                        <form action="{{ \App\Support\Rute::ke('materials.destroy', $m->id) }}"
                                             method="POST"
                                             class="delete-form"
-                                            style="display:inline-block;">
+                                            style="display:inline-block;"
+                                            data-konfirmasi="hapus" data-judul="Hapus material?"
+                                            data-pesan="Material {{ $m->no_material }} - {{ $m->nama_material }} akan dihapus permanen."
+                                            data-info="Tindakan ini tidak bisa dibatalkan.">
 
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="button"
+                                            <button type="submit"
                                                 class="btn btn-gradient-danger btn-rounded btn-icon-text btn-delete">
                                                 <i class="bi bi-trash"></i>
                                             </button>
@@ -218,7 +221,7 @@
                         <div class="modal-dialog modal-dialog-centered">
                             <div class="modal-content">
 
-                                <form action="{{ route('admin.materials.update', $m->id) }}"
+                                <form action="{{ \App\Support\Rute::ke('materials.update', $m->id) }}"
                                     method="POST">
 
                                     @csrf
@@ -342,37 +345,3 @@
 
 @endsection
 
-@section('scripts')
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-
-        document.querySelectorAll(".btn-delete").forEach(button => {
-
-            button.addEventListener("click", function() {
-
-                let form = this.closest("form");
-
-                Swal.fire({
-                    title: "Yakin ingin menghapus?",
-                    text: "Data material akan dihapus permanen!",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#d33",
-                    cancelButtonColor: "#3085d6",
-                    confirmButtonText: "Ya, hapus!",
-                    cancelButtonText: "Batal"
-                }).then((result) => {
-
-                    if (result.isConfirmed) {
-                        form.submit();
-                    }
-
-                });
-
-            });
-
-        });
-
-    });
-</script>
-@endsection
