@@ -127,6 +127,13 @@ $dashboardRole = [
 |--------------------------------------------------------------------------
 */
 
+// Halaman utama: belum login -> /login, sudah login -> dashboard role-nya
+Route::get('/', function () {
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
+})->name('home');
+
 Route::middleware('auth')->get('/dashboard', function () {
     abort_unless(isset(Rute::PREFIX[Rute::role()]), 403);
 
