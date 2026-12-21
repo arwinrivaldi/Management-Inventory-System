@@ -73,12 +73,12 @@
 
                         <div class="col-md-3">
                             <label>No Surat Jalan</label>
-                            <input type="text" name="no_surat_jalan" class="form-control">
+                            <input type="text" name="no_surat_jalan" class="form-control" required>
                         </div>
 
                         <div class="col-md-3">
                             <label>No PO</label>
-                            <input type="text" name="no_po" class="form-control" required>
+                            <input type="text" name="no_po" class="form-control">
                         </div>
 
                         <div class="col-md-3">
@@ -109,7 +109,7 @@
 
                                 <div class="col-md-2">
                                     <label>Material</label>
-                                    <select name="material_id[]" class="form-select">
+                                    <select name="material_id[]" class="form-select" required>
                                         <option value="">-- Pilih Material --</option>
                                         @foreach ($materials as $m)
                                             <option value="{{ $m->id }}"

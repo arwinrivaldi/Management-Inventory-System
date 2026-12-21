@@ -120,8 +120,13 @@
                                     <input type="text" name="keperluan_produk[]" class="form-control">
                                 </div>
 
-                                <div class="col-md-1 d-flex align-items-end">
-                                    <button type="button" class="btn btn-danger btn-hapus" onclick="removeRow(this)">
+                                <div class="col-lg-1 col-md-4 col-12 d-flex align-items-end gap-1">
+                                    <button type="button" class="btn btn-outline-warning btn-reset-baris" onclick="resetRow(this)"
+                                        title="Kosongkan isian baris ini" aria-label="Reset baris">
+                                        <i class="mdi mdi-refresh"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-hapus" onclick="removeRow(this)"
+                                        title="Hapus baris ini" aria-label="Hapus baris">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -143,6 +148,11 @@
 
                     <button type="button" onclick="addRow()" class="btn btn-success">
                         Tambah Material
+                    </button>
+
+                    <button type="button" onclick="resetSemuaMaterial()" class="btn btn-outline-warning"
+                        title="Kosongkan semua baris Detail Material">
+                        <i class="mdi mdi-refresh"></i> Reset Semua
                     </button>
 
                     <br><br>
@@ -349,6 +359,48 @@
             row.querySelector('.info-stok').textContent = dipilih ?
                 `Stok saat ini: ${opsi.dataset.stok} ${opsi.dataset.satuan || ''}` : ' ';
         });
+
+        // Kosongkan isian satu baris material (termasuk satuan & info stok)
+        function kosongkanBaris(row) {
+            row.querySelectorAll('input').forEach(el => el.value = '');
+            row.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+            row.querySelector('.info-stok').innerHTML = '&nbsp;';
+            row.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        }
+
+        function barisTerisi(row) {
+            return [...row.querySelectorAll('input:not([readonly]), select')].some(el => el.value.trim() !== '');
+        }
+
+        async function resetRow(button) {
+            const row = button.closest('.material-row');
+
+            if (!barisTerisi(row)) return; // sudah kosong
+
+            if (await konfirmasi({
+                    tipe: 'reset',
+                    judul: 'Reset baris material?',
+                    pesan: 'Isian di baris ini (material, kode SAP, volume, production order, produk, keterangan) akan dikosongkan.',
+                })) {
+                kosongkanBaris(row);
+            }
+        }
+
+        async function resetSemuaMaterial() {
+            const rows = [...document.getElementById('detail-material').querySelectorAll('.material-row')];
+
+            if (rows.length === 1 && !barisTerisi(rows[0])) return;
+
+            if (await konfirmasi({
+                    tipe: 'reset',
+                    judul: 'Reset semua Detail Material?',
+                    pesan: `Semua isian di ${rows.length} baris material akan dikosongkan dan disisakan 1 baris kosong.`,
+                    info: 'Tanggal, Pemohon, Kepala Seksi, PPIC, dan Manager tidak ikut direset.',
+                })) {
+                rows.slice(1).forEach(row => row.remove());
+                kosongkanBaris(rows[0]);
+            }
+        }
 
         async function removeRow(button) {
 
