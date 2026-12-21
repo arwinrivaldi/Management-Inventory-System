@@ -1,48 +1,45 @@
-<section>
-    <header>
-        <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
-        </h2>
+@php
+    $kolomPassword = [
+        ['id' => 'update_password_current_password', 'name' => 'current_password', 'label' => 'Password Saat Ini', 'auto' => 'current-password'],
+        ['id' => 'update_password_password', 'name' => 'password', 'label' => 'Password Baru', 'auto' => 'new-password'],
+        ['id' => 'update_password_password_confirmation', 'name' => 'password_confirmation', 'label' => 'Ulangi Password Baru', 'auto' => 'new-password'],
+    ];
+@endphp
 
-        <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
-        </p>
-    </header>
+<div class="card grid-margin">
+    <div class="card-body">
+        <h4 class="card-title mb-1">Ganti Password</h4>
+        <p class="text-muted small mb-4">Gunakan password minimal 8 karakter yang sulit ditebak.</p>
 
-    <form method="post" action="{{ route('password.update') }}" class="mt-6 space-y-6">
-        @csrf
-        @method('put')
+        <form method="post" action="{{ route('password.update') }}">
+            @csrf
+            @method('put')
 
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
-            <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-2" />
-        </div>
+            <div class="row g-3">
+                @foreach ($kolomPassword as $k)
+                    <div class="{{ $loop->first ? 'col-12' : 'col-md-6' }}">
+                        <label for="{{ $k['id'] }}" class="form-label">{{ $k['label'] }}</label>
+                        <div class="input-group has-validation">
+                            <input id="{{ $k['id'] }}" name="{{ $k['name'] }}" type="password"
+                                class="form-control @if ($errors->updatePassword->has($k['name'])) is-invalid @endif"
+                                autocomplete="{{ $k['auto'] }}" required>
+                            <button type="button" class="btn btn-outline-secondary profil-toggle-password"
+                                data-toggle-password="{{ $k['id'] }}" aria-label="Tampilkan password">
+                                <i class="mdi mdi-eye-outline"></i>
+                            </button>
+                            @if ($errors->updatePassword->has($k['name']))
+                                <div class="invalid-feedback">{{ $errors->updatePassword->first($k['name']) }}</div>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
-        </div>
-
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
-            <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
-
-            @if (session('status') === 'password-updated')
-                <p
-                    x-data="{ show: true }"
-                    x-show="show"
-                    x-transition
-                    x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
-            @endif
-        </div>
-    </form>
-</section>
+            <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="mdi mdi-lock-reset me-1"></i> Ganti Password
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

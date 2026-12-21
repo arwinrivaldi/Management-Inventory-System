@@ -998,3 +998,43 @@ body.rail-mobile-open .app-backdrop { display: block; }
     .app-content { padding: 0; }
     .card, .panel { box-shadow: none; border: 0 !important; }
 }
+
+/* ------------------------------------------------------------ Profil ---- */
+.profil-ringkas__avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--g-teal), var(--g-teal-dark));
+    box-shadow: 0 10px 24px rgba(31, 158, 143, .3);
+}
+.profil-ringkas__role { background: var(--g-teal-soft) !important; color: var(--g-teal-dark) !important; font-weight: 600; }
+.profil-ringkas__info li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-top: 1px solid var(--g-border);
+}
+.profil-ringkas__info i {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--g-radius-sm);
+    background: #f4f6fa;
+    color: var(--g-teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.profil-ringkas__info small { display: block; color: var(--g-muted); font-size: 12px; }
+.profil-ringkas__info span { font-weight: 500; word-break: break-all; }
+.profil-toggle-password { border-color: #e3e7ee !important; color: var(--g-muted); border-radius: 0 10px 10px 0 !important; }
+.profil-toggle-password:hover { background: #f4f6fa; color: var(--g-teal); }
+.input-group > .form-control:not(:last-child) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }

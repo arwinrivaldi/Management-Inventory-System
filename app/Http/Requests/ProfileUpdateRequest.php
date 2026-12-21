@@ -27,4 +27,16 @@ class ProfileUpdateRequest extends FormRequest
             ],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Nama wajib diisi.',
+            'name.max' => 'Nama maksimal 255 karakter.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.lowercase' => 'Email harus ditulis dengan huruf kecil.',
+            'email.unique' => 'Email sudah dipakai akun lain.',
+        ];
+    }
 }
