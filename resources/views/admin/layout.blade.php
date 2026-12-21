@@ -283,7 +283,7 @@
         /*
          * Popup konfirmasi global (SweetAlert2).
          * Pakai di <form> dengan atribut:
-         *   data-konfirmasi="hapus|approve|reject|simpan"
+         *   data-konfirmasi="hapus|approve|reject|simpan|reset"
          *   data-judul="..."           judul popup (opsional)
          *   data-pesan="..."           teks utama
          *   data-info="..."            catatan kecil di bawah (opsional)
@@ -296,6 +296,7 @@
                 approve: { icon: 'question', judul: 'Setujui dokumen?',   tombol: 'Ya, setujui',   warna: '#1f9e8f' },
                 reject:  { icon: 'warning',  judul: 'Tolak dokumen?',     tombol: 'Ya, tolak',     warna: '#e5534b' },
                 simpan:  { icon: 'question', judul: 'Simpan data?',       tombol: 'Ya, simpan',    warna: '#1f9e8f' },
+                reset:   { icon: 'warning',  judul: 'Kosongkan isian?',   tombol: 'Ya, reset',     warna: '#f9a65a' },
             };
 
             function isiHtml(pesan, info) {

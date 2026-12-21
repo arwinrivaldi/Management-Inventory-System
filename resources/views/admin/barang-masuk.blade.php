@@ -195,13 +195,15 @@
 
                             </div>
 
-                            <br>
-                            <div class="row">
-                                <div class="col-md-1">
-                                    <button type="button" class="btn btn-danger btn-hapus" onclick="removeRow(this)">
-                                        <i class="bi bi-trash-fill"></i>
-                                    </button>
-                                </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <button type="button" class="btn btn-outline-warning btn-reset-baris" onclick="resetRow(this)"
+                                    title="Kosongkan isian baris ini">
+                                    <i class="mdi mdi-refresh"></i> Reset
+                                </button>
+                                <button type="button" class="btn btn-danger btn-hapus" onclick="removeRow(this)"
+                                    title="Hapus baris ini">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
                             </div>
 
                         </div>
@@ -209,6 +211,11 @@
 
                     <button type="button" onclick="addRow()" class="btn btn-success">
                         Tambah
+                    </button>
+
+                    <button type="button" onclick="resetSemuaMaterial()" class="btn btn-outline-warning"
+                        title="Kosongkan semua baris Detail Material">
+                        <i class="mdi mdi-refresh"></i> Reset Semua
                     </button>
 
                     <button type="submit" class="btn btn-primary">
@@ -499,6 +506,49 @@ document.addEventListener('change', function(e) {
             });
 
             container.appendChild(newRow);
+        }
+
+        // Kosongkan semua input & pilihan pada satu baris material
+        function kosongkanBaris(row) {
+            row.querySelectorAll('input, select').forEach(el => el.value = '');
+        }
+
+        function barisTerisi(row) {
+            return [...row.querySelectorAll('input, select')].some(el => el.value.trim() !== '');
+        }
+
+        async function resetRow(button) {
+            const row = button.closest('.material-row');
+
+            if (!barisTerisi(row)) {
+                return; // sudah kosong, tidak perlu konfirmasi
+            }
+
+            if (await konfirmasi({
+                    tipe: 'reset',
+                    judul: 'Reset baris material?',
+                    pesan: 'Semua isian di baris ini (material, qty, dimensi, batch, dll.) akan dikosongkan.',
+                })) {
+                kosongkanBaris(row);
+            }
+        }
+
+        async function resetSemuaMaterial() {
+            const rows = [...document.getElementById('detail').querySelectorAll('.material-row')];
+
+            if (rows.length === 1 && !barisTerisi(rows[0])) {
+                return;
+            }
+
+            if (await konfirmasi({
+                    tipe: 'reset',
+                    judul: 'Reset semua Detail Material?',
+                    pesan: `Semua isian di ${rows.length} baris material akan dikosongkan dan disisakan 1 baris kosong.`,
+                    info: 'Data dokumen (Tanggal, No Surat Jalan, No PO, Vendor) tidak ikut direset.',
+                })) {
+                rows.slice(1).forEach(row => row.remove());
+                kosongkanBaris(rows[0]);
+            }
         }
 
         async function removeRow(button) {
