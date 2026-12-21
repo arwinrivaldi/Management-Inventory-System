@@ -97,7 +97,7 @@
                         <div class="login-input">
                             <i class="mdi mdi-email-outline"></i>
                             <input id="email" type="email" name="email" value="{{ old('email') }}"
-                                class="form-control @error('email') is-invalid @enderror" placeholder="nama@perusahaan.com"
+                                class="form-control @error('email') is-invalid @enderror" placeholder="email"
                                 required autofocus autocomplete="username">
                         </div>
                     </div>
