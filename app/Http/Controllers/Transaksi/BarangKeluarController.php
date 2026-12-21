@@ -137,6 +137,30 @@ class BarangKeluarController extends Controller
             return response()->json(['message' => 'Kode barcode kosong.'], 422);
         }
 
+        // QR per material dari menu Material ("MAT-{no_material}"): isi material & satuan saja,
+        // No Batch dipilih manual karena satu material bisa punya banyak batch.
+        if (stripos($kode, Material::PREFIX_QR) === 0) {
+            $material = Material::dariKodeQr($kode);
+
+            if (! $material) {
+                return response()->json(['message' => "QR material {$kode} tidak ditemukan."], 404);
+            }
+
+            return response()->json([
+                'tipe' => 'material',
+                'barang_masuk_detail_id' => null,
+                'barcode' => $material->kodeQr(),
+                'material_id' => $material->id,
+                'no_material' => $material->no_material,
+                'nama_material' => $material->nama_material,
+                'satuan' => $material->satuan,
+                'no_batch' => null,
+                'kode_sap' => null,
+                'lokasi' => $material->lokasi,
+                'stok' => (float) $material->stok,
+            ]);
+        }
+
         /** @var BarangMasukDetail|null $detail */
         $detail = BarangMasukDetail::query()
             ->with('material')
@@ -148,6 +172,7 @@ class BarangKeluarController extends Controller
         }
 
         return response()->json([
+            'tipe' => 'label',
             'barang_masuk_detail_id' => $detail->id,
             'barcode' => $detail->barcode,
             'material_id' => $detail->material_id,

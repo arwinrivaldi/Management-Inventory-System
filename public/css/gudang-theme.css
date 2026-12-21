@@ -1038,3 +1038,7 @@ body.rail-mobile-open .app-backdrop { display: block; }
 .profil-toggle-password { border-color: #e3e7ee !important; color: var(--g-muted); border-radius: 0 10px 10px 0 !important; }
 .profil-toggle-password:hover { background: #f4f6fa; color: var(--g-teal); }
 .input-group > .form-control:not(:last-child) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+
+/* QR material di modal */
+.qr-modal__gambar { width: 220px; padding: 12px; background: #fff; border: 1px solid var(--g-border); border-radius: var(--g-radius-sm); }
+.qr-modal__gambar svg { width: 100%; height: auto; display: block; }

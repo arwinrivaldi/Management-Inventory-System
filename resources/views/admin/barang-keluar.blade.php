@@ -59,11 +59,11 @@
                     {{-- SCAN LABEL BARCODE --}}
                     <div class="border rounded p-3 mb-3 bg-light">
                         <label class="form-label fw-bold">
-                            <i class="mdi mdi-barcode-scan"></i> Scan Label Barang Masuk
+                            <i class="mdi mdi-barcode-scan"></i> Scan Label Barang Masuk / QR Material
                         </label>
                         <div class="d-flex gap-2 flex-wrap">
                             <input type="text" id="scanInput" class="form-control" style="max-width: 420px"
-                                placeholder="Arahkan scanner ke label, atau ketik kode BM-... lalu Enter" autocomplete="off">
+                                placeholder="Scan label, atau ketik kode BM-... / MAT-... lalu Enter" autocomplete="off">
                             <button type="button" class="btn btn-primary" id="btnScan">Cari</button>
                             <button type="button" class="btn btn-outline-primary" id="btnKamera">
                                 <i class="mdi mdi-camera"></i> Scan pakai Kamera
@@ -75,7 +75,8 @@
                             <button type="button" class="btn btn-sm btn-secondary mt-2" id="btnTutupKamera">Tutup Kamera</button>
                         </div>
                         <small class="text-muted d-block mt-1">
-                            Hasil scan otomatis mengisi Material, Satuan, No Batch, dan Kode SAP. Qty tetap diisi manual.
+                            Label Barang Masuk (BM-...) mengisi Material, Satuan, No Batch, dan Kode SAP.
+                            QR Material (MAT-...) mengisi Material dan Satuan; No Batch dipilih manual. Qty tetap diisi manual.
                         </small>
                     </div>
 
@@ -549,19 +550,25 @@
                 select.value = opt.value;
             }
 
+            const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
             function isiBaris(row, data) {
-                row.querySelector('.input-label-id').value = data.barang_masuk_detail_id;
+                const qrMaterial = data.tipe === 'material';
+                row.querySelector('.input-label-id').value = data.barang_masuk_detail_id || '';
                 setSelect(row.querySelector('[name="material_id[]"]'), data.material_id);
                 setSelect(row.querySelector('[name="satuan[]"]'), data.satuan);
                 setSelect(row.querySelector('[name="no_batch[]"]'), data.no_batch);
                 const kodeSap = row.querySelector('[name="kode_sap[]"]');
                 if (kodeSap && data.kode_sap) kodeSap.value = data.kode_sap;
                 row.querySelector('.label-scan').innerHTML =
-                    '<i class="mdi mdi-check-circle"></i> Label ' + data.barcode + ' &mdash; ' +
-                    data.nama_material + ' (stok ' + data.stok + ')' +
-                    ' &mdash; <i class="mdi mdi-map-marker"></i> Lokasi: ' + (data.lokasi || 'belum diatur');
-                const qty = row.querySelector('[name="qty[]"]');
-                qty.focus();
+                    '<i class="mdi mdi-check-circle"></i> ' + (qrMaterial ? 'QR Material ' : 'Label ') + esc(data.barcode) +
+                    ' &mdash; ' + esc(data.nama_material) + ' (stok ' + esc(data.stok) + ')' +
+                    ' &mdash; <i class="mdi mdi-map-marker"></i> Lokasi: ' + esc(data.lokasi || 'belum diatur') +
+                    (qrMaterial ? ' <span class="text-warning">&mdash; pilih No Batch.</span>' : '');
+                const fokus = qrMaterial && !row.querySelector('[name="no_batch[]"]').value
+                    ? row.querySelector('[name="no_batch[]"]')
+                    : row.querySelector('[name="qty[]"]');
+                fokus.focus();
             }
 
             async function prosesScan(kode) {
@@ -582,10 +589,15 @@
                     const rows = Array.from(document.querySelectorAll('#detail .material-row'));
 
                     // Label yang sama sudah di-scan: arahkan ke barisnya saja.
-                    const sudahAda = rows.find(r => r.querySelector('.input-label-id').value == data.barang_masuk_detail_id);
+                    // QR material: baris dengan material sama yang sudah ber-label BM tidak ditimpa.
+                    const sudahAda = data.tipe === 'material'
+                        ? rows.find(r => r.querySelector('[name="material_id[]"]').value == data.material_id &&
+                            (r.querySelector('.input-label-id').value || r.querySelector('.label-scan').textContent.includes(data.barcode)))
+                        : rows.find(r => r.querySelector('.input-label-id').value == data.barang_masuk_detail_id);
                     if (sudahAda) {
                         sudahAda.querySelector('[name="qty[]"]').focus();
-                        tampilPesan('Label ' + data.barcode + ' sudah ada di form.', 'warning');
+                        tampilPesan((data.tipe === 'material' ? 'Material ' + data.nama_material : 'Label ' + data.barcode) +
+                            ' sudah ada di form.', 'warning');
                         return;
                     }
 
@@ -597,7 +609,9 @@
                     if (!row) row = addRow();
 
                     isiBaris(row, data);
-                    tampilPesan('Ditambahkan: ' + data.nama_material + ' (batch ' + (data.no_batch || '-') + '). Isi qty-nya.', 'success');
+                    tampilPesan(data.tipe === 'material'
+                        ? 'Ditambahkan: ' + data.nama_material + '. Pilih No Batch lalu isi qty-nya.'
+                        : 'Ditambahkan: ' + data.nama_material + ' (batch ' + (data.no_batch || '-') + '). Isi qty-nya.', 'success');
                 } catch (e) {
                     console.error(e);
                     tampilPesan('Gagal menghubungi server.', 'danger');
