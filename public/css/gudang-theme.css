@@ -1042,3 +1042,23 @@ body.rail-mobile-open .app-backdrop { display: block; }
 /* QR material di modal */
 .qr-modal__gambar { width: 220px; padding: 12px; background: #fff; border: 1px solid var(--g-border); border-radius: var(--g-radius-sm); }
 .qr-modal__gambar svg { width: 100%; height: auto; display: block; }
+
+/* Tabel pintar: cari kata kunci + paging (public/js/tabel-pintar.js) */
+.tabel-pintar__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 0 10px; }
+.tabel-pintar__cari { position: relative; flex: 0 1 320px; min-width: 220px; }
+.tabel-pintar__cari > .mdi-magnify { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--g-muted); font-size: 18px; pointer-events: none; }
+.tabel-pintar__cari .form-control { padding: 8px 34px 8px 38px; border-radius: 10px; border: 1px solid #e3e7ee; background: var(--g-surface); font-size: 14px; height: auto; }
+.tabel-pintar__cari .form-control:focus { border-color: var(--g-teal); box-shadow: 0 0 0 3px var(--g-teal-soft); }
+.tabel-pintar__cari .form-control::-webkit-search-cancel-button { display: none; }
+.tabel-pintar__hapus { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--g-muted); padding: 2px 6px; line-height: 1; border-radius: 6px; }
+.tabel-pintar__hapus:hover { color: var(--g-coral); background: var(--g-coral-soft); }
+.tabel-pintar__info { font-size: 13px; color: var(--g-muted); }
+.tabel-pintar__bawah { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.tabel-pintar__pager { gap: 4px; flex-wrap: wrap; }
+.tabel-pintar__pager .page-link { border-radius: 8px !important; border: 1px solid #e3e7ee; color: var(--g-text); min-width: 32px; text-align: center; padding: 5px 9px; font-size: 13px; }
+.tabel-pintar__pager .page-link:hover { background: var(--g-teal-soft); color: var(--g-teal-dark); border-color: var(--g-teal-soft); }
+.tabel-pintar__pager .page-item.active .page-link { background: var(--g-teal); border-color: var(--g-teal); color: #fff; }
+.tabel-pintar__pager .page-item.disabled .page-link { color: #c3c9d4; background: transparent; }
+.tabel-pintar__nihil td { text-align: center; color: var(--g-muted); padding: 22px 10px !important; }
+.row > .tabel-pintar__bar, .row > .tabel-pintar__bawah { flex: 0 0 100%; max-width: 100%; padding-left: calc(var(--bs-gutter-x, 1.5rem) * .5); padding-right: calc(var(--bs-gutter-x, 1.5rem) * .5); }
+.row > .tabel-pintar__bawah { margin-top: 0; margin-bottom: 1rem; }

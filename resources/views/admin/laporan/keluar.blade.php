@@ -85,7 +85,8 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table-custom table">
+                <table class="table-custom table" data-tabel
+                    data-placeholder="Cari no BON / material / batch / pemohon / admin...">
                     <thead class="text-center align-middle">
                         <tr class="bg-primary text-white">
                             <th>Tanggal</th>

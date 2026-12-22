@@ -385,6 +385,9 @@
         </script>
     @endif
 
+    {{-- Cari + paging 8 baris untuk semua <table data-tabel> --}}
+    <script src="{{ asset('js/tabel-pintar.js') }}?v={{ @filemtime(public_path('js/tabel-pintar.js')) }}"></script>
+
     @yield('scripts')
     @stack('scripts')
 </body>

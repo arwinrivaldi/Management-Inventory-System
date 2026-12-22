@@ -63,7 +63,7 @@
                     </script>
                 @endif --}}
 
-                <table class="table table-bordered mt-3">
+                <table class="table table-bordered mt-3" data-tabel data-placeholder="Cari nama / alamat / telp vendor...">
                     <thead>
                         <tr>
                             <th>No</th>
@@ -74,8 +74,8 @@
                         </tr>
                     </thead>
 
-                    @foreach ($suppliers as $s)
-                        <tbody>
+                    <tbody>
+                        @forelse ($suppliers as $s)
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>{{ $s->nama_supplier }}</td>
@@ -101,8 +101,17 @@
                                     </form>
                                 </td>
                             </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Belum ada data vendor.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
 
-                            <!-- Modal Edit Material -->
+                {{-- Modal edit per vendor (di luar tabel supaya HTML valid) --}}
+                @foreach ($suppliers as $s)
+                            <!-- Modal Edit Vendor -->
                             <div class="modal fade" id="modaleditSupplier{{ $s->id }}" tabindex="-1"
                                 aria-labelledby="editSupplierModalLabel{{ $s->id }}" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered">
@@ -146,9 +155,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </tbody>
-                    @endforeach
-                </table>
+                @endforeach
             </div>
         </div>
     </div>

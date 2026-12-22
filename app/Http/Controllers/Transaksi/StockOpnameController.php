@@ -37,8 +37,7 @@ class StockOpnameController extends Controller
             })
             ->orderByRaw("status = 'PENDING' DESC")
             ->orderByDesc('id')
-            ->paginate(25)
-            ->withQueryString();
+            ->get(); // paging 8 baris + cari kata kunci dilakukan di tabel (tabel-pintar.js)
 
         $materials = Material::query()->orderBy('nama_material')->get();
 

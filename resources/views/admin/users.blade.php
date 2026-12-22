@@ -49,7 +49,7 @@
                         </div>
                     </div>
                 </div>
-                <table class="table table-hover">
+                <table class="table table-hover" data-tabel data-placeholder="Cari nama / email / role / jabatan...">
                     <thead>
                         <tr>
                             <th>Nama</th>

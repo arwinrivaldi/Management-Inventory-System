@@ -172,7 +172,8 @@
                 <div class="card-body">
                     <h4 class="card-title">Histori BON Permintaan</h4>
                     <div class="table-responsive">
-                        <table class="table table-bordered text-center">
+                        <table class="table table-bordered text-center" data-tabel
+                            data-placeholder="Cari tanggal / nomor BON / pemohon / status...">
 
                             <thead class="table-dark">
                                 <tr>

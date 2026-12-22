@@ -79,7 +79,8 @@
                         dengan saldo pada log stok terakhir.
                     </p>
                     <div class="table-responsive">
-                        <table class="table table-bordered">
+                        <table class="table table-bordered" data-tabel
+                            data-placeholder="Cari no / nama material / status...">
                             <thead class="table-dark">
                                 <tr>
                                     <th>No Material</th>
@@ -156,7 +157,8 @@
 
                     {{-- TABEL KARTU STOK --}}
                     <div class="table-responsive">
-                        <table class="table table-bordered table-sm">
+                        <table class="table table-bordered table-sm" data-tabel
+                            data-placeholder="Cari tanggal / tipe / no referensi / batch / user...">
                             <thead class="table-dark">
                                 <tr>
                                     <th>Tanggal</th>
@@ -171,7 +173,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr class="table-light">
+                                <tr class="table-light" data-tabel-tetap>
                                     <td>{{ $tanggalDari->format('d/m/Y') }}</td>
                                     <td colspan="6"><strong>Saldo Awal</strong></td>
                                     <td class="text-end"><strong>{{ $fmt($saldoAwal) }}</strong></td>

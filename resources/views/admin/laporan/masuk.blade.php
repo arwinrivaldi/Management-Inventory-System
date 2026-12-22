@@ -86,7 +86,8 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table-custom table">
+                <table class="table-custom table" data-tabel
+                    data-placeholder="Cari surat jalan / SAP / material / batch / vendor / PO...">
                     <thead class="text-center align-middle">
                         <tr class="bg-primary text-white">
                             <th rowspan="2">Tanggal</th>

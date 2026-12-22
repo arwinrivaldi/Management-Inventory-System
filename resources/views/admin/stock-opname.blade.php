@@ -119,11 +119,6 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Cari</label>
-                        <input type="text" name="q" class="form-control" value="{{ request('q') }}"
-                            placeholder="Nomor opname, no / nama material">
-                    </div>
                     <div class="col-md-2">
                         <button class="btn btn-secondary"><i class="mdi mdi-filter"></i> Filter</button>
                     </div>
@@ -131,7 +126,8 @@
 
                 {{-- DAFTAR OPNAME --}}
                 <div class="table-responsive">
-                    <table class="table table-bordered table-sm">
+                    <table class="table table-bordered table-sm" data-tabel
+                        data-placeholder="Cari nomor / material / status / keterangan...">
                         <thead class="table-dark">
                             <tr>
                                 <th>Nomor</th>
@@ -246,10 +242,6 @@
                             @endforelse
                         </tbody>
                     </table>
-                </div>
-
-                <div class="mt-3">
-                    {{ $opnames->links() }}
                 </div>
             </div>
         </div>

@@ -134,7 +134,8 @@
                 {{-- ================================================= --}}
 
                 <div class="table-responsive mt-3">
-                    <table class="table table-bordered table-hover align-middle text-nowrap">
+                    <table class="table table-bordered table-hover align-middle text-nowrap"
+                        data-tabel data-placeholder="Cari no / nama / kategori / lokasi...">
 
                         <thead class="table-light">
                             <tr>
