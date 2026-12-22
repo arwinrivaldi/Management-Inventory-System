@@ -114,7 +114,7 @@
                                         @foreach ($materials as $m)
                                             <option value="{{ $m->id }}"
                                                 data-satuan="{{ $m->satuan }}">
-                                                {{ $m->nama_material }} | {{ $m->stok }} | {{ $m->satuan ?? '-' }} 
+                                                {{ $m->nama_material }} | {{ \App\Support\Qty::format($m->stok, $m->satuan) }} | {{ $m->satuan ?? '-' }} 
                                             </option>
                                         @endforeach
                                     </select>
@@ -438,6 +438,9 @@ document.addEventListener('change', function(e) {
                 }
 
                 inputSatuan.value = satuan;
+                // Qty: PCS/UNIT bilangan bulat, KG/TON/LITER boleh desimal
+                const inputQty = materialRow.querySelector('input[name="qty[]"]');
+                if (inputQty) inputQty.step = satuan ? window.stepQty(satuan) : '0.001';
 
                 console.log('Material:', selectedOption.text);
                 console.log('UOM:', satuan);
@@ -576,7 +579,7 @@ document.addEventListener('change', function(e) {
                                 <td>${item.lebar ?? '-'}</td>
                                 <td>${item.tinggi ?? '-'}</td>
 
-                                <td>${item.total_vol ?? item.qty ?? '-'}</td>
+                                <td>${window.formatQty(item.total_vol ?? item.qty, item.satuan)}</td>
                                 <td>${item.satuan ?? '-'}</td>
 
                                 <td>${item.good_recipt ?? '-'}</td>

@@ -40,4 +40,14 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
         ],
 
+    // AI Assistant IMS (SumoPod, API OpenAI-compatible)
+    'sumopod' => [
+        'key' => env('SUMOPOD_API_KEY'),
+        'base_url' => rtrim(env('SUMOPOD_BASE_URL', 'https://ai.sumopod.com/v1'), '/'),
+        'model' => env('SUMOPOD_MODEL', 'glm-5.3-flash'),
+        'timeout' => (int) env('SUMOPOD_TIMEOUT', 60),
+        // false = jangan kirim parameter "tools" (kalau model tidak mendukung function calling)
+        'tools' => filter_var(env('SUMOPOD_TOOLS', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

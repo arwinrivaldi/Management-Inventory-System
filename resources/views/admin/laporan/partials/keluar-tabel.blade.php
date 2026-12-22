@@ -28,7 +28,7 @@
                 <td>{{ $item->barangKeluar->no_bon ?? '-' }}</td>
                 <td>{{ $item->material->nama_material ?? '-' }}</td>
                 <td>{{ $item->no_batch }}</td>
-                <td style="text-align:right;">{{ $num($item->qty) }}</td>
+                <td style="text-align:right;">{{ \App\Support\Qty::format($item->qty, $item->satuan, '') }}</td>
                 <td>{{ $item->satuan }}</td>
                 <td>{{ $item->good_issue }}</td>
                 <td>{{ $item->order_rsv }}</td>
@@ -45,7 +45,7 @@
             @foreach ($totalPerSatuan as $satuan => $total)
                 <tr>
                     <th colspan="4" style="text-align:right;">Total {{ $satuan }}</th>
-                    <th style="text-align:right;">{{ $num($total) }}</th>
+                    <th style="text-align:right;">{{ \App\Support\Qty::format($total, $satuan) }}</th>
                     <th colspan="6"></th>
                 </tr>
             @endforeach

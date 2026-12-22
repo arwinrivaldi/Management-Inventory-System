@@ -3,10 +3,8 @@
 @php
     use App\Models\StockOpname;
 
-    $fmt = function ($v) {
-        $s = number_format((float) $v, 3, ',', '.');
-        return rtrim(rtrim($s, '0'), ',');
-    };
+    // Format qty sesuai satuan: KG/TON/LITER 3 desimal, PCS/UNIT bulat
+    $fmt = fn ($v, $satuan = null) => \App\Support\Qty::format($v, $satuan);
     $user = auth()->user();
     $bisaInput = StockOpname::userBisaInput($user);
     $bisaApprove = StockOpname::userBisaApprove($user);
@@ -143,7 +141,7 @@
                         </thead>
                         <tbody>
                             @forelse ($opnames as $o)
-                                @php $selisih = (float) $o->selisih; @endphp
+                                @php $selisih = (float) $o->selisih; $sat = $o->material->satuan ?? null; @endphp
                                 <tr>
                                     <td>{{ $o->nomor ?? 'SO #' . $o->id }}</td>
                                     <td>
@@ -154,21 +152,21 @@
                                         {{ $o->material->no_material ?? '-' }}
                                         <small class="d-block text-muted">{{ $o->material->nama_material ?? '' }}</small>
                                     </td>
-                                    <td class="text-end">{{ $fmt($o->qty_sistem) }}</td>
-                                    <td class="text-end">{{ $fmt($o->qty_fisik) }}</td>
+                                    <td class="text-end">{{ $fmt($o->qty_sistem, $sat) }} <small class="text-muted">{{ $sat }}</small></td>
+                                    <td class="text-end">{{ $fmt($o->qty_fisik, $sat) }} <small class="text-muted">{{ $sat }}</small></td>
                                     <td @class([
                                         'text-end fw-bold',
                                         'text-success' => $selisih > 0,
                                         'text-danger' => $selisih < 0,
                                     ])>
-                                        {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih) }}
+                                        {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih, $sat) }}
                                     </td>
                                     <td>
                                         {{ $o->keterangan }}
                                         @if ($o->isPending() && $o->material && abs((float) $o->material->stok - (float) $o->qty_sistem) > 0.0005)
                                             <small class="d-block text-warning">
-                                                Stok sekarang {{ $fmt($o->material->stok) }} (berubah sejak input).
-                                                Saat approve, selisih {{ $fmt($selisih) }} ditambahkan ke stok sekarang.
+                                                Stok sekarang {{ $fmt($o->material->stok, $sat) }} (berubah sejak input).
+                                                Saat approve, selisih {{ $fmt($selisih, $sat) }} ditambahkan ke stok sekarang.
                                             </small>
                                         @endif
                                         @if ($o->catatan_approval)
@@ -194,7 +192,7 @@
                                             <form method="POST" action="{{ \App\Support\Rute::ke('stock-opname.approve', $o->id) }}" class="d-inline"
                                                 data-konfirmasi="approve" data-judul="Approve stock opname?"
                                                 data-pesan="Approve opname {{ $o->material->no_material ?? '' }} - {{ $o->material->nama_material ?? '' }}?"
-                                                data-info="Stok akan disesuaikan {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih) }} dan tercatat di Kartu Stok.">
+                                                data-info="Stok akan disesuaikan {{ $selisih > 0 ? '+' : '' }}{{ $fmt($selisih, $sat) }} dan tercatat di Kartu Stok.">
                                                 @csrf
                                                 <button class="btn btn-sm btn-success">Approve</button>
                                             </form>
@@ -249,7 +247,7 @@
 
     <script>
         (function () {
-            const fmt = (v) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: 3 });
+            const fmt = (v, satuan) => window.formatQty(v, satuan);
 
             const tbody = document.querySelector('#tabelInput tbody');
             if (!tbody) return;
@@ -267,8 +265,9 @@
                     return;
                 }
 
+                row.querySelector('.qty-fisik').step = window.stepQty(opt.dataset.satuan);
                 const stok = parseFloat(opt.dataset.stok || 0);
-                stokCell.textContent = fmt(stok) + ' ' + (opt.dataset.satuan || '');
+                stokCell.textContent = fmt(stok, opt.dataset.satuan) + ' ' + (opt.dataset.satuan || '');
 
                 if (fisik === '') {
                     selisihCell.textContent = '-';
@@ -277,7 +276,7 @@
                 }
 
                 const selisih = Math.round((parseFloat(fisik) - stok) * 1000) / 1000;
-                selisihCell.textContent = (selisih > 0 ? '+' : '') + fmt(selisih);
+                selisihCell.textContent = (selisih > 0 ? '+' : '') + fmt(selisih, opt.dataset.satuan);
                 selisihCell.className = 'text-end align-middle selisih fw-bold ' +
                     (selisih > 0 ? 'text-success' : selisih < 0 ? 'text-danger' : '');
             }

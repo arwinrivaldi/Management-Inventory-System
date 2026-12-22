@@ -81,7 +81,7 @@
                 <span class="badge bg-info">{{ $jumlahDokumen }} dokumen</span>
                 <span class="badge bg-secondary">{{ $rows->count() }} baris</span>
                 @foreach ($totalPerSatuan as $satuan => $total)
-                    <span class="badge bg-success">Total {{ $num($total) }} {{ $satuan }}</span>
+                    <span class="badge bg-success">Total {{ \App\Support\Qty::format($total, $satuan) }} {{ $satuan }}</span>
                 @endforeach
             </div>
 
@@ -123,7 +123,7 @@
                                 <td class="text-start">{{ $item->material->nama_material ?? '-' }}</td>
                                 <td>{{ $item->no_batch ?? '-' }}</td>
                                 <td>{{ $item->bill_of_landing ?? '-' }}</td>
-                                <td class="text-end fw-semibold">{{ $num($item->qty) }}</td>
+                                <td class="text-end fw-semibold">{{ \App\Support\Qty::format($item->qty, $item->satuan) }}</td>
                                 <td class="text-end">{{ $num($item->input_sap) }}</td>
                                 <td class="text-end">{{ $num($item->timbangan) }}</td>
                                 <td>{{ $item->panjang ?? '-' }}</td>

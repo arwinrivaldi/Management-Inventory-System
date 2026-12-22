@@ -166,7 +166,7 @@
                     <td>{{ $d->material->nama_material ?? '-' }}</td>
                     <td>{{ $d->satuan }}</td>
                     <td>{{ $d->permintaan ?? '-' }}</td>
-                    <td>{{ $d->qty }}</td>
+                    <td>{{ \App\Support\Qty::format($d->qty, $d->satuan) }}</td>
                     <td>{{ $d->order_rsv ?? '-' }}</td>
                     <td>{{ $d->requirement ?? '-' }}</td>
                     <td>{{ $keluar->pemohon ?? '-' }}</td>

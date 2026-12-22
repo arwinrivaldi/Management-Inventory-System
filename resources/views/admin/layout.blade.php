@@ -106,6 +106,28 @@
         html.rail-open-init .app-rail { width: var(--g-rail-open); }
         html.rail-open-init .app-main { margin-left: var(--g-rail-open); }
     </style>
+    {{-- Format qty sesuai satuan (sama dengan App\Support\Qty): KG/TON/LITER 3 desimal, PCS/UNIT bulat --}}
+    <script>
+        (function () {
+            const DESIMAL = @json(\App\Support\Qty::SATUAN_DESIMAL);
+            const desimal = (s) => DESIMAL.includes(String(s || '').trim().toUpperCase());
+            window.qtyDesimal = desimal;
+            window.stepQty = (s) => (desimal(s) ? '0.001' : '1');
+            window.formatQty = function (v, satuan) {
+                if (v === null || v === undefined || v === '') return '-';
+                const n = Number(v);
+                if (!isFinite(n)) return String(v);
+                const ada = String(satuan || '').trim() !== '';
+                if (ada && desimal(satuan)) {
+                    return n.toLocaleString('id-ID', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+                }
+                if (ada && Math.abs(n - Math.round(n)) < 0.0005) {
+                    return Math.round(n).toLocaleString('id-ID');
+                }
+                return n.toLocaleString('id-ID', { maximumFractionDigits: 3 });
+            };
+        })();
+    </script>
     @stack('styles')
 </head>
 
@@ -384,6 +406,11 @@
             Swal.fire({ icon: 'error', title: 'Gagal!', text: @json(session('error')), confirmButtonColor: '#f2766b' });
         </script>
     @endif
+
+    {{-- AI Assistant IMS (tombol chat melayang) --}}
+    @auth
+        @include('admin.partials.assistant')
+    @endauth
 
     {{-- Cari + paging 8 baris untuk semua <table data-tabel> --}}
     <script src="{{ asset('js/tabel-pintar.js') }}?v={{ @filemtime(public_path('js/tabel-pintar.js')) }}"></script>

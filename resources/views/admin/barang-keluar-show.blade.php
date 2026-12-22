@@ -14,7 +14,7 @@
     @foreach ($barangKeluar->details as $d)
         <tr>
             <td>{{ $d->material->nama_material ?? '-' }}</td>
-            <td>{{ $d->qty }}</td>
+            <td>{{ \App\Support\Qty::format($d->qty, $d->satuan) }}</td>
             <td>{{ $d->satuan }}</td>
         </tr>
     @endforeach

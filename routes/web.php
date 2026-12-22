@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AssistantController;
 use App\Http\Controllers\Laporan\KartuStokController;
 use App\Http\Controllers\Laporan\LaporanController;
 use App\Http\Controllers\ManagerController;
@@ -189,6 +190,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // Hapus akun sendiri dinonaktifkan: akun hanya dihapus Admin lewat menu Pegawai.
+
+    // AI Assistant IMS (widget chat). Maks 20 pesan/menit per user.
+    Route::post('/assistant/chat', [AssistantController::class, 'chat'])
+        ->middleware('throttle:20,1')
+        ->name('assistant.chat');
 });
 
 require __DIR__.'/auth.php';

@@ -95,7 +95,7 @@
                                         <option value="">Pilih Material</option>
                                         @foreach ($materials as $m)
                                             <option value="{{ $m->id }}">
-                                                {{ $m->nama_material }} (Stok: {{ $m->stok }}
+                                                {{ $m->nama_material }} (Stok: {{ \App\Support\Qty::format($m->stok, $m->satuan ?? $m->masukDetails->last()?->satuan) }}
                                                 {{ $m->masukDetails->last()?->satuan ?? '-' }})
                                             </option>
                                         @endforeach
@@ -104,7 +104,7 @@
 
                                 <div class="col-md-2">
                                     <label class="form-label">Qty OUTPUT</label>
-                                    <input type="number" name="qty[]" class="form-control">
+                                    <input type="number" name="qty[]" class="form-control" step="any" min="0">
                                 </div>
 
                                 <div class="col-md-2">
@@ -438,6 +438,17 @@
             return newRow;
         }
 
+        // Qty mengikuti satuan: PCS/UNIT bilangan bulat, KG/TON/LITER boleh desimal
+        function aturStepQty(row) {
+            const qty = row && row.querySelector('[name="qty[]"]');
+            const satuan = row && row.querySelector('[name="satuan[]"]');
+            if (!qty || !satuan) return;
+            qty.step = satuan.value ? window.stepQty(satuan.value) : 'any';
+        }
+        ['change', 'focusin'].forEach((ev) => document.addEventListener(ev, function(e) {
+            if (e.target.matches('[name="satuan[]"], [name="qty[]"]')) aturStepQty(e.target.closest('tr, .material-row'));
+        }));
+
         /*
         |--------------------------------------------------------------------------
         | ISI OTOMATIS DARI BON (material, qty, satuan dari detail BON)
@@ -473,11 +484,11 @@
                 const row = i === 0 ? firstRow : addRow();
                 pilih(row.querySelector('[name="material_id[]"]'), item.material_id);
                 pilih(row.querySelector('[name="satuan[]"]'), item.satuan);
-                row.querySelector('[name="qty[]"]').value = item.qty ?? '';
+                row.querySelector('[name="qty[]"]').value = item.qty != null ? Number(item.qty) : '';
                 row.dataset.dariBon = '1';
                 row.querySelector('.label-scan').innerHTML =
                     '<span class="text-primary"><i class="mdi mdi-file-document-outline"></i> Dari BON: ' +
-                    item.nama + ' &mdash; ' + (item.qty ?? '-') + ' ' + (item.satuan ?? '') +
+                    item.nama + ' &mdash; ' + window.formatQty(item.qty, item.satuan) + ' ' + (item.satuan ?? '') +
                     '. Scan label untuk mengisi No Batch.</span>';
             });
         });
@@ -522,7 +533,7 @@
                 if (kodeSap && data.kode_sap) kodeSap.value = data.kode_sap;
                 row.querySelector('.label-scan').innerHTML =
                     '<i class="mdi mdi-check-circle"></i> ' + (qrMaterial ? 'QR Material ' : 'Label ') + esc(data.barcode) +
-                    ' &mdash; ' + esc(data.nama_material) + ' (stok ' + esc(data.stok) + ')' +
+                    ' &mdash; ' + esc(data.nama_material) + ' (stok ' + esc(window.formatQty(data.stok, data.satuan)) + ' ' + esc(data.satuan || '') + ')' +
                     ' &mdash; <i class="mdi mdi-map-marker"></i> Lokasi: ' + esc(data.lokasi || 'belum diatur') +
                     (qrMaterial ? ' <span class="text-warning">&mdash; pilih No Batch.</span>' : '');
                 const fokus = qrMaterial && !row.querySelector('[name="no_batch[]"]').value
@@ -689,7 +700,7 @@
                                 tbody.innerHTML += `
                                 <tr>
                                     <td>${item.material.nama_material}</td>
-                                    <td>${item.qty}</td>
+                                    <td>${window.formatQty(item.qty, item.satuan)}</td>
                                     <td>${item.satuan ?? '-'}</td>
 
                                     <td>${item.modul ?? '-'}</td>

@@ -96,9 +96,9 @@
                                     <tr>
                                         <td>{{ $r->material->no_material }}</td>
                                         <td>{{ $r->material->nama_material }}</td>
-                                        <td class="text-end">{{ $fmt($r->stok) }} {{ $r->material->satuan }}</td>
+                                        <td class="text-end">{{ $fmt($r->stok, $r->material->satuan) }} {{ $r->material->satuan }}</td>
                                         <td class="text-end">
-                                            {{ $r->saldo_log !== null ? $fmt($r->saldo_log) : '-' }}
+                                            {{ $r->saldo_log !== null ? $fmt($r->saldo_log, $r->material->satuan) : '-' }}
                                         </td>
                                         <td>
                                             @if ($r->saldo_log === null)

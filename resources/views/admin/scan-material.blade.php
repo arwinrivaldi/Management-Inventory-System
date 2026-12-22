@@ -23,7 +23,7 @@
                 <p><strong>No PO :</strong> {{ $detail->barangMasuk->no_po }}</p>
                 <p><strong>GR Number :</strong> {{ $detail->good_recipt }}</p>
                 <p><strong>Batch :</strong> {{ $detail->no_batch }}</p>
-                <p><strong>Total Stock :</strong> {{ $detail->material->stok }}
+                <p><strong>Total Stock :</strong> {{ \App\Support\Qty::format($detail->material->stok, $detail->material->satuan ?? $detail->satuan) }}
                     {{ $detail->satuan ?? '-' }} </p>
                 <p><strong>Barcode :</strong> {{ $detail->barcode }}</p>
             </div>

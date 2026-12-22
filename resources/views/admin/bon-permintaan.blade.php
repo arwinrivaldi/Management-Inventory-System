@@ -86,7 +86,7 @@
                                         <option value="">-- Pilih Material --</option>
                                         @foreach ($materials as $m)
                                             <option value="{{ $m->id }}" data-satuan="{{ $m->satuan }}"
-                                                data-stok="{{ rtrim(rtrim(number_format((float) $m->stok, 3, ',', '.'), '0'), ',') }}"
+                                                data-stok="{{ \App\Support\Qty::format($m->stok, $m->satuan) }}"
                                                 data-no="{{ $m->no_material }}">
                                                 {{ $m->nama_material }}{{ $m->no_material ? ' (' . $m->no_material . ')' : '' }}
                                             </option>
@@ -357,6 +357,10 @@
             const dipilih = e.target.value !== '';
 
             row.querySelector('.isi-satuan').value = dipilih ? (opsi.dataset.satuan || '-') : '';
+            // PCS/UNIT = bilangan bulat, KG/TON/LITER = boleh desimal
+            const vol = row.querySelector('[name="volume[]"]');
+            vol.step = dipilih ? window.stepQty(opsi.dataset.satuan) : 'any';
+            vol.min = vol.step === '1' ? '1' : '0.001';
             row.querySelector('.info-stok').textContent = dipilih ?
                 `Stok saat ini: ${opsi.dataset.stok} ${opsi.dataset.satuan || ''}` : ' ';
         });
@@ -448,7 +452,7 @@
 
                                     <td>${item.satuan ?? '-'}</td>
 
-                                    <td>${item.volume ?? '-'}</td>
+                                    <td>${window.formatQty(item.volume, item.satuan)}</td>
 
                                     <td>${item.production_order ?? '-'}</td>
 

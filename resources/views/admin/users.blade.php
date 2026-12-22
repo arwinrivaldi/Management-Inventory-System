@@ -7,6 +7,7 @@
                 <h4 class="card-title">Data Pegawai Plant </h4>
                 <button type="button" class="btn btn-primary btn-sm float-end" data-bs-toggle="modal"
                     data-bs-target="#exampleModal">Tambah Pegawai</button>
+                    <br>
                 {{-- Modal Tambah Pegawai --}}
                 <div class="modal fade" id="exampleModal" tabindex="-1">
                     <div class="modal-dialog modal-dialog-centered  ">

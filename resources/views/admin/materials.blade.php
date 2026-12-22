@@ -144,8 +144,8 @@
                                 <th>Nama Material</th>
                                 <th>Kategori</th>
                                 <th>Lokasi/Tempat</th>
-                                <th>Minimum Stock</th>
-                                <th>Stock</th>
+                                <th class="text-end">Minimum Stock</th>
+                                <th class="text-end">Stock</th>
                                 <th>UOM</th>
                                 <th class="text-center">QR Code</th>
                                 <th width="50px">Action</th>
@@ -161,8 +161,8 @@
                                     <td>{{ $m->nama_material }}</td>
                                     <td>{{ $m->kategori }}</td>
                                     <td>{{ $m->lokasi }}</td>
-                                    <td>{{ $m->minimum_stock }}</td>
-                                    <td>{{ $m->stok }}</td>
+                                    <td class="text-end">{{ \App\Support\Qty::format($m->minimum_stock, $m->satuan) }}</td>
+                                    <td class="text-end">{{ \App\Support\Qty::format($m->stok, $m->satuan) }}</td>
 
                                     {{-- UOM DARI MASTER MATERIAL --}}
                                     <td>{{ $m->satuan ?? '-' }}</td>
@@ -326,7 +326,7 @@
                                         <label>Stock</label>
                                         <input type="number"
                                             name="stok"
-                                            value="{{ $m->stok }}"
+                                            value="{{ (float) $m->stok }}"
                                             class="form-control"
                                             step="0.001"
                                             min="0"
@@ -337,7 +337,7 @@
                                         <label>Minimum Stock</label>
                                         <input type="number"
                                             name="minimum_stock"
-                                            value="{{ $m->minimum_stock }}"
+                                            value="{{ (float) $m->minimum_stock }}"
                                             class="form-control"
                                             step="0.001"
                                             min="0"

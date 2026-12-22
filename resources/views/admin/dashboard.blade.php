@@ -127,7 +127,7 @@
                                 </small>
                             </div>
                             <span class="fav-card__pill">
-                                {{ $fmt($m->stok) }} / {{ $fmt($m->minimum_stock) }} {{ $m->satuan }}
+                                {{ \App\Support\Qty::format($m->stok, $m->satuan) }} / {{ \App\Support\Qty::format($m->minimum_stock, $m->satuan) }} {{ $m->satuan }}
                             </span>
                         </a>
                     </div>
