@@ -46,6 +46,9 @@
         ['section' => 'Master'],
         ['label' => 'Vendor', 'icon' => 'mdi-store-outline', 'menu' => 'vendor', 'rute' => 'suppliers.index', 'aktif' => ['*.suppliers.*']],
         ['label' => 'Pegawai Plant', 'icon' => 'mdi-account-group-outline', 'menu' => 'pegawai', 'rute' => 'users.index', 'aktif' => ['*.users.*']],
+
+        ['section' => 'AI Assistant'],
+        ['label' => 'Dokumen RAG', 'icon' => 'mdi-brain', 'menu' => 'dokumen-rag', 'rute' => 'dokumen-rag.index', 'aktif' => ['*.dokumen-rag.*']],
     ];
 
     // Saring sesuai hak akses role, lalu buang judul section yang tidak punya item

@@ -1149,3 +1149,67 @@ body.rail-mobile-open .app-backdrop { display: block; }
 }
 .sesi-idle__hitung span { font-variant-numeric: tabular-nums; }
 .swal2-timer-progress-bar { background: rgba(229, 83, 75, .55); }
+
+/* ============ Dokumen RAG (menu admin) ============ */
+.rag-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.rag-stat { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 2px 10px rgba(16, 60, 70, .06); }
+.rag-stat small { display: block; color: #7b8a99; font-size: .78rem; }
+.rag-stat strong { font-size: 1.5rem; line-height: 1.1; color: #1d2b36; }
+.rag-stat__ikon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; flex: none; }
+.rag-stat__ikon.teal { background: #e1f5f2; color: #1f9e8f; }
+.rag-stat__ikon.hijau { background: #e3f6e8; color: #2e9d55; }
+.rag-stat__ikon.ungu { background: #efeaff; color: #7a5cf0; }
+.rag-stat__ikon.merah { background: #fdeceb; color: #e5534b; }
+@media (max-width: 991px) { .rag-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.rag-drop { display: block; border: 2px dashed #b9dcd7; border-radius: 14px; background: #f5fbfa; padding: 26px 16px; text-align: center; cursor: pointer; transition: .15s; margin: 0; }
+.rag-drop:hover, .rag-drop--aktif { border-color: #1f9e8f; background: #e8f6f4; }
+.rag-drop--aktif { transform: scale(1.01); }
+.rag-drop--ada { padding: 14px 16px; text-align: left; border-style: solid; }
+.rag-drop__kosong { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #5b6b78; }
+.rag-drop__kosong .mdi { font-size: 2.6rem; color: #1f9e8f; line-height: 1; margin-bottom: 4px; }
+.rag-drop__kosong small { color: #8a98a8; margin-top: 4px; }
+.rag-drop__file { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+.rag-ikon { font-size: 2rem; line-height: 1; color: #8a98a8; }
+.rag-ikon--pdf { color: #e5534b; }
+.rag-ikon--docx { color: #2b6fd6; }
+.rag-ikon--txt { color: #5b6b78; }
+.rag-kategori { background: #e1f5f2; color: #17766b; font-weight: 600; }
+
+.rag-langkah { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.rag-langkah li { display: flex; gap: 10px; align-items: flex-start; color: #9aa7b3; }
+.rag-langkah li > div { flex: 1; min-width: 0; }
+.rag-langkah strong { display: block; font-size: .88rem; font-weight: 600; }
+.rag-langkah__info { display: block; font-size: .78rem; word-break: break-word; }
+.rag-langkah .progress { height: 5px; }
+.rag-langkah .progress-bar { background: #1f9e8f; }
+.rag-langkah__ikon { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d3dce3; flex: none; margin-top: 1px; display: grid; place-items: center; font-size: .8rem; }
+.rag-langkah li.aktif { color: #1d2b36; }
+.rag-langkah li.aktif .rag-langkah__ikon { border-color: #1f9e8f; border-right-color: transparent; animation: rag-putar .8s linear infinite; }
+.rag-langkah li.selesai { color: #1d2b36; }
+.rag-langkah li.selesai .rag-langkah__ikon { background: #1f9e8f; border-color: #1f9e8f; color: #fff; }
+.rag-langkah li.selesai .rag-langkah__ikon::before { content: "\2713"; }
+.rag-langkah li.gagal { color: #c2403a; }
+.rag-langkah li.gagal .rag-langkah__ikon { background: #e5534b; border-color: #e5534b; color: #fff; }
+.rag-langkah li.gagal .rag-langkah__ikon::before { content: "!"; font-weight: 700; }
+@keyframes rag-putar { to { transform: rotate(360deg); } }
+
+.rag-uji { border-radius: 12px; background: #f7f9fb; padding: 12px; overflow-y: auto; max-height: 380px; min-height: 180px; }
+.rag-uji__kosong { height: 100%; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #8a98a8; text-align: center; }
+.rag-uji__kosong .mdi { font-size: 2rem; }
+.rag-hasil { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(16, 60, 70, .06); }
+.rag-hasil__kepala { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.rag-skor { font-weight: 700; font-size: .85rem; background: none !important; }
+.rag-skor.rag-skor--tinggi { color: #2e9d55; }
+.rag-skor.rag-skor--sedang { color: #d98a1f; }
+.rag-skor.rag-skor--rendah { color: #8a98a8; }
+.rag-skor__bar { height: 5px; background: #edf1f4; border-radius: 4px; margin: 6px 0 8px; overflow: hidden; }
+.rag-skor__bar span { display: block; height: 100%; border-radius: 4px; }
+.rag-skor__bar .rag-skor--tinggi { background: #2e9d55; }
+.rag-skor__bar .rag-skor--sedang { background: #f2a33a; }
+.rag-skor__bar .rag-skor--rendah { background: #b8c3cc; }
+
+.rag-chunk { border: 1px solid #e6ecf0; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+.rag-chunk__kepala { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f7f9fb; border-bottom: 1px solid #e6ecf0; }
+.rag-chunk__isi { padding: 10px 12px; white-space: pre-wrap; font-size: .85rem; max-height: 220px; overflow-y: auto; }

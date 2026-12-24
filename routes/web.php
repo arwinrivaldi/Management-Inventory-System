@@ -16,6 +16,7 @@ use App\Http\Controllers\Transaksi\BarangMasukController;
 use App\Http\Controllers\Transaksi\BonPermintaanController;
 use App\Http\Controllers\Transaksi\StockOpnameController;
 use App\Http\Controllers\Api\RAG\RagDocumentController;
+use App\Http\Controllers\RAG\RagDocumentController as DokumenRagController;
 use App\Http\Controllers\Api\RAG\RagConversationController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\VerifyImsAgentToken;
@@ -120,6 +121,18 @@ $menuRute = [
             ]);
         })->name('telegram.test');
     },
+
+    // Basis pengetahuan RAG (khusus ADMIN): unggah -> chunk -> embedding
+    'dokumen-rag' => function () {
+        Route::get('dokumen-rag', [DokumenRagController::class, 'index'])->name('dokumen-rag.index');
+        Route::post('dokumen-rag', [DokumenRagController::class, 'store'])->name('dokumen-rag.store');
+        Route::post('dokumen-rag/uji', [DokumenRagController::class, 'uji'])->middleware('throttle:20,1')->name('dokumen-rag.uji');
+        Route::post('dokumen-rag/{id}/chunk', [DokumenRagController::class, 'chunk'])->name('dokumen-rag.chunk');
+        Route::post('dokumen-rag/{id}/embed', [DokumenRagController::class, 'embed'])->name('dokumen-rag.embed');
+        Route::get('dokumen-rag/{id}/chunks', [DokumenRagController::class, 'chunks'])->name('dokumen-rag.chunks');
+        Route::get('dokumen-rag/{id}/unduh', [DokumenRagController::class, 'unduh'])->name('dokumen-rag.unduh');
+        Route::delete('dokumen-rag/{id}', [DokumenRagController::class, 'destroy'])->name('dokumen-rag.destroy');
+    },
 ];
 
 /** Controller dashboard per role. */
@@ -214,21 +227,19 @@ Route::middleware('auth')->group(function () {
         ->name('assistant.chat');
 });
 
-// RAG 
-
-// RAG
+// RAG (kelola dokumen hanya ADMIN; UI-nya di menu Dokumen RAG)
 Route::middleware(['auth'])->prefix('rag')->group(function () {
     Route::get('/documents', [RagDocumentController::class, 'index'])
-        ->name('rag.documents.index');
+        ->middleware('role:ADMIN')->name('rag.documents.index');
 
     Route::post('/documents', [RagDocumentController::class, 'store'])
-        ->name('rag.documents.store');
+        ->middleware('role:ADMIN')->name('rag.documents.store');
 
     Route::get('/documents/{id}', [RagDocumentController::class, 'show'])
-        ->name('rag.documents.show');
+        ->middleware('role:ADMIN')->name('rag.documents.show');
 
     Route::delete('/documents/{id}', [RagDocumentController::class, 'destroy'])
-        ->name('rag.documents.destroy');
+        ->middleware('role:ADMIN')->name('rag.documents.destroy');
 
     Route::post('/documents/{document}/embed', function (
         RagDocument $document,
@@ -241,7 +252,7 @@ Route::middleware(['auth'])->prefix('rag')->group(function () {
             'document_id' => $document->id,
             'total_chunks_embedded' => $total,
         ]);
-    })->name('rag.documents.embed');
+    })->middleware('role:ADMIN')->name('rag.documents.embed');
 
     Route::post('/search', function(
         Illuminate\Http\Request $request,
@@ -312,10 +323,4 @@ Route::middleware(['auth'])->prefix('rag')->group(function () {
         Route::delete('/conversations/{id}', [RagConversationController::class, 'destroy'])->name('rag.conversations.destroy');
 
 });
-
-Route::middleware(VerifyImsAgentToken::class)
-    ->prefix('imsagent')
-    ->group(function() {
-        Route::post('/chat', [RagChatController::class, 'chat'])->name('imsagent.chat');
-    });
 require __DIR__.'/auth.php';

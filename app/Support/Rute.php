@@ -39,6 +39,7 @@ class Rute
         'kartu-stok' => ['ADMIN', 'SUPERVISORPPIC', 'MANAGER'],
         'vendor' => ['ADMIN', 'SUPERVISORPPIC', 'MANAGER'],
         'pegawai' => ['ADMIN'],
+        'dokumen-rag' => ['ADMIN'], // basis pengetahuan RAG untuk Asisten AI
     ];
 
     public static function role(?User $user = null): string
