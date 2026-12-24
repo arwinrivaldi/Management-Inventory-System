@@ -42,6 +42,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
+        // Dikirim otomatis oleh popup auto-logout saat aplikasi tidak dipakai
+        if ($request->input('alasan') === 'idle') {
+            return redirect('/login')->with('sesi_habis', (int) config('session.idle_timeout'));
+        }
+
         return redirect('/login');
     }
 }

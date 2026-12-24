@@ -410,6 +410,9 @@
     {{-- AI Assistant IMS (tombol chat melayang) --}}
     @auth
         @include('admin.partials.assistant')
+
+        {{-- Auto-logout + popup saat aplikasi tidak dipakai --}}
+        @include('admin.partials.sesi-idle')
     @endauth
 
     {{-- Cari + paging 8 baris untuk semua <table data-tabel> --}}

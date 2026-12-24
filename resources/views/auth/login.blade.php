@@ -155,6 +155,34 @@
             });
         })();
     </script>
+
+    {{-- Popup setelah auto-logout karena aplikasi tidak dipakai --}}
+    @if (session()->has('sesi_habis') || request('sesi') === 'habis')
+        @php $menitIdle = (int) (session('sesi_habis') ?: config('session.idle_timeout')); @endphp
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            (function () {
+                // Bersihkan ?sesi=habis dari URL supaya popup tidak muncul lagi saat refresh
+                if (location.search.includes('sesi=habis')) {
+                    history.replaceState(null, '', location.pathname);
+                }
+                const pesan = 'Anda otomatis keluar karena tidak ada aktivitas' +
+                    @json($menitIdle > 0 ? " selama {$menitIdle} menit" : '') +
+                    '. Silakan login kembali untuk melanjutkan.';
+                const tampil = () => Swal.fire({
+                    icon: 'info',
+                    title: 'Sesi Anda telah berakhir',
+                    text: pesan,
+                    confirmButtonText: 'Login Kembali',
+                    confirmButtonColor: '#1f9e8f',
+                    allowOutsideClick: false,
+                }).then(() => document.getElementById('email').focus());
+
+                if (window.Swal) tampil();
+                else alert('Sesi Anda telah berakhir. ' + pesan);
+            })();
+        </script>
+    @endif
 </body>
 
 </html>

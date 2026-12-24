@@ -1138,3 +1138,14 @@ body.rail-mobile-open .app-backdrop { display: block; }
     .asisten--buka .asisten__fab { display: none; }
 }
 @media print { .asisten { display: none !important; } }
+
+/* ============ Popup auto-logout (sesi tidak aktif) ============ */
+.sesi-idle__hitung {
+    margin: 12px auto 8px;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: #e5534b;
+    line-height: 1.1;
+}
+.sesi-idle__hitung span { font-variant-numeric: tabular-nums; }
+.swal2-timer-progress-bar { background: rgba(229, 83, 75, .55); }

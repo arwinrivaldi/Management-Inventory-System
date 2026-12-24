@@ -37,6 +37,15 @@ return [
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
     /*
+    | Auto-logout bila aplikasi tidak dipakai (menit). 0 = nonaktif.
+    | Popup peringatan muncul `idle_warning` detik sebelum logout.
+    | Lihat App\Http\Middleware\CekSesiIdle & partial admin.partials.sesi-idle.
+    */
+    'idle_timeout' => (int) env('SESSION_IDLE_TIMEOUT', 30),
+
+    'idle_warning' => (int) env('SESSION_IDLE_WARNING', 60),
+
+    /*
     |--------------------------------------------------------------------------
     | Session Encryption
     |--------------------------------------------------------------------------

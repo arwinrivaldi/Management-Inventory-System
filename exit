@@ -1,0 +1,15 @@
+warning: in the working copy of 'public/css/gudang-theme.css', CRLF will be replaced by LF the next time Git touches it
+ .env.example                                       |   3 [32m+[m
+ .../Auth/AuthenticatedSessionController.php        |   5 [32m+[m
+ app/Models/User.php                                |   6 [32m+[m
+ bootstrap/app.php                                  |  44 [32m+++[m[31m-[m
+ composer.json                                      |   5 [32m+[m[31m-[m
+ composer.lock                                      | 225 [32m++++++++++++++++++++[m[31m-[m
+ config/services.php                                |  11 [32m+[m[31m-[m
+ config/session.php                                 |   9 [32m+[m
+ public/css/gudang-theme.css                        |  11 [32m+[m
+ resources/views/admin/layout.blade.php             |   3 [32m+[m
+ resources/views/admin/partials/assistant.blade.php |   5 [32m+[m
+ resources/views/auth/login.blade.php               |  28 [32m+++[m
+ routes/web.php                                     | 123 [32m++++++++++[m[31m-[m
+ 13 files changed, 465 insertions(+), 13 deletions(-)

@@ -15,10 +15,19 @@ use App\Http\Controllers\Transaksi\BarangKeluarController;
 use App\Http\Controllers\Transaksi\BarangMasukController;
 use App\Http\Controllers\Transaksi\BonPermintaanController;
 use App\Http\Controllers\Transaksi\StockOpnameController;
+use App\Http\Controllers\Api\RAG\RagDocumentController;
+use App\Http\Controllers\Api\RAG\RagConversationController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\VerifyImsAgentToken;
 use App\Services\TelegramService;
+use App\Services\RAG\EmbeddingProcessingService;
+use App\Models\RagDocument;
+use App\Services\RAG\SimilaritySearchService;
+use App\Services\RAG\RagChatService;
+use App\Http\Controllers\Api\RAG\RagChatController;
 use App\Support\Rute;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 /*
 |--------------------------------------------------------------------------
@@ -160,6 +169,7 @@ Route::middleware('auth')->group(function () use ($bukaScan) {
     Route::get('/admin/scan/material/{barcode}', $bukaScan); // label lama
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | Route per role: /{role}/{pengguna}/...
@@ -191,10 +201,121 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // Hapus akun sendiri dinonaktifkan: akun hanya dihapus Admin lewat menu Pegawai.
 
+    // Perpanjang sesi (tombol "Tetap Login" pada popup auto-logout / aktivitas di halaman).
+    // Waktu aktif terakhir diperbarui oleh middleware CekSesiIdle.
+    Route::post('/sesi/perpanjang', fn () => response()->json([
+        'ok' => true,
+        'sisa_detik' => (int) config('session.idle_timeout') * 60,
+    ]))->middleware('throttle:30,1')->name('sesi.perpanjang');
+
     // AI Assistant IMS (widget chat). Maks 20 pesan/menit per user.
     Route::post('/assistant/chat', [AssistantController::class, 'chat'])
         ->middleware('throttle:20,1')
         ->name('assistant.chat');
 });
 
+// RAG 
+
+// RAG
+Route::middleware(['auth'])->prefix('rag')->group(function () {
+    Route::get('/documents', [RagDocumentController::class, 'index'])
+        ->name('rag.documents.index');
+
+    Route::post('/documents', [RagDocumentController::class, 'store'])
+        ->name('rag.documents.store');
+
+    Route::get('/documents/{id}', [RagDocumentController::class, 'show'])
+        ->name('rag.documents.show');
+
+    Route::delete('/documents/{id}', [RagDocumentController::class, 'destroy'])
+        ->name('rag.documents.destroy');
+
+    Route::post('/documents/{document}/embed', function (
+        RagDocument $document,
+        EmbeddingProcessingService $service
+    ) {
+        $total = $service->process($document);
+
+        return response()->json([
+            'message' => 'Embedding berhasil diproses.',
+            'document_id' => $document->id,
+            'total_chunks_embedded' => $total,
+        ]);
+    })->name('rag.documents.embed');
+
+    Route::post('/search', function(
+        Illuminate\Http\Request $request,
+        SimilaritySearchService $service
+    ) {
+        $validated = $request->validate([
+            'query' => ['required', 'string', 'max:2000'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $results = $service->search(
+            $validated['query'],
+            $validated['limit'] ?? 5
+        );
+
+        return response()->json([
+            'message' => 'Similarity search progress berhasil.',
+            'query' => $validated['query'],
+            'total_results' => count($results),
+            'results' => $results,
+
+        ]);
+    })->name('rag.search');
+
+    Route::post('retrieve', function (
+        Illuminate\Http\Request $request,
+        \App\Services\RAG\RetrievalService $service
+        ) {
+            $validated = $request->validate([
+            'query' => ['required', 'string', 'max:2000'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:20'],
+        ]);
+
+        $result = $service->retrieve(
+            $validated['query'],
+            $validated['limit'] ?? 5
+        );
+
+        return response()->json($result);
+        })->name('rag.retrieve');
+
+        // RAG Chat Service
+        Route::post('/chat', function (
+            Request $request,
+            RagChatService $service
+        ) {
+            $validated = $request->validate([
+                'question' => ['required', 'string', 'max:2000'],
+                'conversation_id' => ['nullable', 'integer', 'exists:rag_conversations,id'],
+            ]);
+
+            $result = $service->chat(
+                $validated['question'],
+                $request->user()->id,
+                $validated['conversation_id'] ?? null
+            );
+
+            return response()->json([
+                'success' => true,
+                'data' => $result,
+            ]);
+        })->name('rag.chat');
+
+
+        Route::get('/conversations', [RagConversationController::class, 'index'])->name('rag.conversations.index');
+        Route::post('/conversations', [RagConversationController::class, 'store'])->name('rag.conversations.store');
+        Route::get('/conversations/{id}', [RagConversationController::class, 'show'])->name('rag.conversations.show');
+        Route::delete('/conversations/{id}', [RagConversationController::class, 'destroy'])->name('rag.conversations.destroy');
+
+});
+
+Route::middleware(VerifyImsAgentToken::class)
+    ->prefix('imsagent')
+    ->group(function() {
+        Route::post('/chat', [RagChatController::class, 'chat'])->name('imsagent.chat');
+    });
 require __DIR__.'/auth.php';

@@ -45,9 +45,18 @@ return [
         'key' => env('SUMOPOD_API_KEY'),
         'base_url' => rtrim(env('SUMOPOD_BASE_URL', 'https://ai.sumopod.com/v1'), '/'),
         'model' => env('SUMOPOD_MODEL', 'glm-5.3-flash'),
-        'timeout' => (int) env('SUMOPOD_TIMEOUT', 60),
+        'timeout' => (int) env('SUMOPOD_TIMEOUT', 120),
         // false = jangan kirim parameter "tools" (kalau model tidak mendukung function calling)
         'tools' => filter_var(env('SUMOPOD_TOOLS', true), FILTER_VALIDATE_BOOLEAN),
+        'embedding_model' => env(
+            'SUMOPOD_EMBEDDING_MODEL',
+            'text-embedding-3-small'
+        ),
+    ],
+
+    'imsagent' => [
+        'api_key' => env('IMSAGENT_API_KEY'),
+        'user_id' => env('IMSAGENT_USER_ID'),
     ],
 
 ];

@@ -199,6 +199,11 @@
                 riwayat.push({ role: 'user', content: teks }, { role: 'assistant', content: data.balasan });
                 simpan();
             } else {
+                // Sesi sudah diakhiri server (auto-logout) -> ke halaman login dengan popup
+                if ((data.sesi_habis || res.status === 401) && window.sesiBerakhir) {
+                    window.sesiBerakhir();
+                    return;
+                }
                 const pesan = data.pesan
                     || (res.status === 429 ? 'Terlalu banyak pertanyaan. Tunggu sebentar lalu coba lagi.' : null)
                     || (res.status === 419 ? 'Sesi login habis. Muat ulang halaman.' : null)
