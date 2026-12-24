@@ -52,6 +52,13 @@ return [
             'SUMOPOD_EMBEDDING_MODEL',
             'text-embedding-3-small'
         ),
+        // RAG di widget IMSAgent: potongan dokumen dengan skor kemiripan >= rag_min_score
+        // (0-1) disisipkan ke prompt sebagai sumber jawaban. rag=false untuk mematikan.
+        'rag' => filter_var(env('SUMOPOD_RAG', true), FILTER_VALIDATE_BOOLEAN),
+        // Batas token jawaban widget (termasuk token 'berpikir' model reasoning)
+        'max_tokens' => (int) env('SUMOPOD_MAX_TOKENS', 4096),
+        'rag_min_score' => (float) env('SUMOPOD_RAG_MIN_SCORE', 0.30),
+        'rag_limit' => (int) env('SUMOPOD_RAG_LIMIT', 4),
     ],
 
     'imsagent' => [

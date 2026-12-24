@@ -5,7 +5,11 @@
 @php
     $asistenUser = auth()->user();
     $asistenRole = \App\Support\Rute::role();
+    // Dokumen RAG terbaru yang sudah siap -> jadi contoh pertanyaan SOP
+    $asistenDokumen = rescue(fn () => \App\Models\RagDocument::whereHas('chunks', fn ($q) => $q->whereNotNull('embedding'))
+        ->latest()->value('title'), null, false);
     $asistenSaran = array_values(array_filter([
+        $asistenDokumen ? 'Jelaskan langkah-langkah ' . $asistenDokumen : null,
         'Ringkasan kondisi gudang hari ini',
         'Material apa saja yang stoknya menipis?',
         'Apa tugas saya yang sedang menunggu?',
@@ -79,6 +83,7 @@
             .replace(/`([^`]+)`/g, '<code>$1</code>')
             .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
             .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+            .replace(/(^|[\s(])_([^_\s][^_]*?)_(?=[\s.,;:!?)]|$)/g, '$1<em>$2</em>')
             .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/g, (m, t, u) => {
                 const luar = /^https?:/.test(u) && !u.startsWith(location.origin);
                 return `<a href="${u}"${luar ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
@@ -131,6 +136,21 @@
         b.className = 'asisten__bubble';
         if (role === 'user') b.textContent = teks; else b.innerHTML = markdown(teks);
         w.appendChild(b);
+        // Judul dokumen knowledge base yang dipakai sebagai sumber jawaban
+        if (opsi.sumber && opsi.sumber.length) {
+            const s = document.createElement('div');
+            s.className = 'asisten__sumber';
+            const label = document.createElement('span');
+            label.innerHTML = '<i class="mdi mdi-book-open-page-variant-outline"></i> Sumber:';
+            s.appendChild(label);
+            opsi.sumber.forEach((judul) => {
+                const chip = document.createElement('span');
+                chip.className = 'asisten__sumber-chip';
+                chip.textContent = judul;
+                s.appendChild(chip);
+            });
+            b.appendChild(s); // di dalam bubble, di bawah jawaban
+        }
         isi.appendChild(w);
         isi.scrollTop = isi.scrollHeight;
         return w;
@@ -140,7 +160,7 @@
         isi.innerHTML = '';
         const nama = root.dataset.nama || '';
         bubble('assistant', aktif
-            ? `Halo **${nama}**! 👋 Saya **Asisten IMS**.\nSaya bisa bantu cek stok material, status bon & barang keluar, tugas approval Anda, sampai cara pakai menu.`
+            ? `Halo **${nama}**! 👋 Saya **Asisten IMS**.\nSaya bisa bantu cek stok material, status bon & barang keluar, tugas approval Anda, cara pakai menu, sampai menjelaskan **SOP & instruksi kerja** perusahaan.`
             : 'Asisten IMS **belum dikonfigurasi**.\nAdmin perlu mengisi `SUMOPOD_API_KEY` di file `.env` lalu menjalankan `php artisan config:clear`.', { error: !aktif });
 
         if (aktif && saran.length) {
@@ -159,7 +179,7 @@
 
     function renderSemua() {
         sambutan();
-        riwayat.forEach((m) => bubble(m.role, m.content));
+        riwayat.forEach((m) => bubble(m.role, m.content, { sumber: m.sumber }));
     }
 
     function mengetik() {
@@ -183,7 +203,7 @@
         isi.querySelector('.asisten__saran')?.remove();
         bubble('user', teks);
         const loader = mengetik();
-        const konteks = riwayat.slice(-10);
+        const konteks = riwayat.slice(-10).map((m) => ({ role: m.role, content: m.content })); // tanpa field sumber
 
         try {
             const res = await fetch(root.dataset.url, {
@@ -195,8 +215,8 @@
             loader.remove();
 
             if (res.ok && data.ok) {
-                bubble('assistant', data.balasan);
-                riwayat.push({ role: 'user', content: teks }, { role: 'assistant', content: data.balasan });
+                bubble('assistant', data.balasan, { sumber: data.sumber });
+                riwayat.push({ role: 'user', content: teks }, { role: 'assistant', content: data.balasan, sumber: data.sumber || [] });
                 simpan();
             } else {
                 // Sesi sudah diakhiri server (auto-logout) -> ke halaman login dengan popup

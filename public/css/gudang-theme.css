@@ -1213,3 +1213,7 @@ body.rail-mobile-open .app-backdrop { display: block; }
 .rag-chunk { border: 1px solid #e6ecf0; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
 .rag-chunk__kepala { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f7f9fb; border-bottom: 1px solid #e6ecf0; }
 .rag-chunk__isi { padding: 10px 12px; white-space: pre-wrap; font-size: .85rem; max-height: 220px; overflow-y: auto; }
+
+/* Sumber dokumen RAG di bawah jawaban IMSAgent */
+.asisten__sumber { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #d6e2e7; font-size: .72rem; color: #7b8a99; }
+.asisten__sumber-chip { background: #e1f5f2; color: #17766b; border-radius: 999px; padding: 2px 9px; font-weight: 600; }

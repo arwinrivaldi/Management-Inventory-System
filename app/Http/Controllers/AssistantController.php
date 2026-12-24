@@ -36,6 +36,11 @@ class AssistantController extends Controller
             return response()->json(['ok' => false, 'pesan' => 'Terjadi kesalahan pada asisten. Coba lagi.'], 500);
         }
 
-        return response()->json(['ok' => true, 'balasan' => $hasil['balasan'], 'tools' => $hasil['tools']]);
+        return response()->json([
+            'ok' => true,
+            'balasan' => $hasil['balasan'],
+            'tools' => $hasil['tools'],
+            'sumber' => $hasil['sumber'] ?? [], // judul dokumen RAG yang dipakai
+        ]);
     }
 }

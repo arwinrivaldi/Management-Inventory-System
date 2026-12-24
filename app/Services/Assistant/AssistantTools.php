@@ -9,6 +9,7 @@ use App\Models\Material;
 use App\Models\StockLog;
 use App\Models\StockOpname;
 use App\Models\User;
+use App\Services\RAG\SimilaritySearchService;
 use App\Support\Qty;
 use App\Support\Rute;
 use App\Support\TugasPending;
@@ -40,6 +41,9 @@ class AssistantTools
             ]],
             'material_menipis' => [null, 'Daftar material yang stoknya habis atau di bawah/sama dengan minimum stok.', []],
             'tugas_saya' => [null, 'Daftar pekerjaan/approval yang sedang menunggu user yang login.', []],
+            'cari_dokumen_sop' => [null, 'Cari isi dokumen resmi perusahaan (SOP, instruksi kerja/IK, panduan, manual) di knowledge base. Pakai untuk pertanyaan prosedur, aturan, tanggung jawab, atau langkah kerja.', [
+                'pertanyaan' => ['type' => 'string', 'description' => 'Pertanyaan / topik yang dicari, kalimat lengkap lebih baik.'],
+            ]],
             'cari_bon_permintaan' => ['bon-permintaan', 'Cari BON Permintaan beserta status approval dan isi materialnya.', [
                 'kata_kunci' => ['type' => 'string', 'description' => 'Nomor BON, nama pemohon, atau nama material. Kosongkan untuk BON terbaru.'],
                 'status' => ['type' => 'string', 'enum' => ['semua', 'menunggu', 'approved', 'proses', 'selesai'], 'description' => 'Filter status (default semua).'],
@@ -76,7 +80,7 @@ class AssistantTools
                     'parameters' => [
                         'type' => 'object',
                         'properties' => (object) $param,
-                        'required' => $nama === 'riwayat_stok' ? ['material'] : [],
+                        'required' => match ($nama) { 'riwayat_stok' => ['material'], 'cari_dokumen_sop' => ['pertanyaan'], default => [] },
                     ],
                 ],
             ];
@@ -99,6 +103,7 @@ class AssistantTools
                 'cari_material' => $this->cariMaterial((string) ($arg['kata_kunci'] ?? '')),
                 'material_menipis' => $this->materialMenipis(),
                 'tugas_saya' => $this->tugasSaya(),
+                'cari_dokumen_sop' => ['hasil' => self::cariDokumen((string) ($arg['pertanyaan'] ?? ''))],
                 'cari_bon_permintaan' => $this->cariBon((string) ($arg['kata_kunci'] ?? ''), (string) ($arg['status'] ?? 'semua')),
                 'cari_barang_keluar' => $this->cariBarangKeluar((string) ($arg['kata_kunci'] ?? ''), (string) ($arg['status'] ?? 'semua')),
                 'cari_barang_masuk' => $this->cariBarangMasuk((string) ($arg['kata_kunci'] ?? '')),
@@ -111,6 +116,34 @@ class AssistantTools
 
             return ['error' => 'Gagal mengambil data: ' . class_basename($e)];
         }
+    }
+
+    /**
+     * Cari potongan dokumen RAG (SOP/IK/panduan) yang relevan.
+     * Hanya hasil dengan skor >= services.sumopod.rag_min_score yang dikembalikan.
+     *
+     * @return array<int, array{sumber: string, document_id: int, skor: float, isi: string}>
+     */
+    public static function cariDokumen(string $pertanyaan, ?int $limit = null): array
+    {
+        $pertanyaan = trim($pertanyaan);
+        if ($pertanyaan === '' || ! config('services.sumopod.rag', true)) {
+            return [];
+        }
+
+        $min = (float) config('services.sumopod.rag_min_score', 0.30);
+        $limit ??= (int) config('services.sumopod.rag_limit', 4);
+
+        return collect(app(SimilaritySearchService::class)->search($pertanyaan, $limit))
+            ->filter(fn ($r) => (float) $r['similarity'] >= $min)
+            ->map(fn ($r) => [
+                'sumber' => (string) ($r['document_title'] ?? 'Dokumen'),
+                'document_id' => (int) $r['document_id'],
+                'skor' => round((float) $r['similarity'], 3),
+                'isi' => trim(preg_replace("/[ \t]+/", ' ', (string) $r['content'])),
+            ])
+            ->values()
+            ->all();
     }
 
     // ------------------------------------------------------------------ tools
