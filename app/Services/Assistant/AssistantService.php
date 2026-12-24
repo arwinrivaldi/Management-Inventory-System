@@ -55,7 +55,7 @@ class AssistantService
 
     /**
      * @param  array<int, array{role: string, content: string}>  $riwayat  percakapan sebelumnya (user/assistant)
-     * @return array{balasan: string, tools: string[], sumber: string[]}
+     * @return array{balasan: string, tools: string[], sumber: string[], sumber_detail: array, model: ?string, usage: array}
      */
     public function tanya(string $pesan, array $riwayat = []): array
     {
@@ -69,6 +69,7 @@ class AssistantService
         // RAG: ambil potongan dokumen yang relevan dengan pertanyaan
         $konteks = $this->ambilKonteksDokumen($pesan, $riwayat);
         $sumber = array_values(array_unique(array_column($konteks, 'sumber')));
+        $this->catatSumber($konteks);
 
         $prompt = $this->promptSistem();
         if ($konteks) {
@@ -97,6 +98,7 @@ class AssistantService
                 $respon = $this->kirim($messages, []);
             }
 
+            $this->catatPemakaian($respon);
             $msg = $respon['choices'][0]['message'] ?? [];
             $panggilan = $msg['tool_calls'] ?? [];
 
@@ -105,6 +107,7 @@ class AssistantService
                 && ($respon['choices'][0]['finish_reason'] ?? '') === 'length') {
                 Log::info('AI Assistant: jawaban kosong karena batas token, diulang dengan batas lebih besar.');
                 $respon = $this->kirim($messages, $pakaiTool ? $definisiTool : [], $this->maksToken() * 2) ?? $respon;
+                $this->catatPemakaian($respon);
                 $msg = $respon['choices'][0]['message'] ?? [];
                 $panggilan = $msg['tool_calls'] ?? [];
             }
@@ -114,11 +117,7 @@ class AssistantService
 
                 $balasan = $teks !== '' ? $this->bersihkan($teks) : 'Maaf, saya belum bisa menjawab itu. Coba ulangi dengan kalimat lain.';
 
-                return [
-                    'balasan' => $balasan,
-                    'tools' => array_values(array_unique($dipakai)),
-                    'sumber' => $this->sumberDipakai($balasan, $sumber),
-                ];
+                return $this->hasil($balasan, $dipakai, $this->sumberDipakai($balasan, $sumber));
             }
 
             $messages[] = [
@@ -135,6 +134,7 @@ class AssistantService
                 $hasilTool = $tools->jalankan($nama, is_array($arg) ? $arg : []);
                 if ($nama === 'cari_dokumen_sop') {
                     array_push($sumber, ...array_column($hasilTool['hasil'] ?? [], 'sumber'));
+                    $this->catatSumber($hasilTool['hasil'] ?? []);
                 }
 
                 $messages[] = [
@@ -146,7 +146,55 @@ class AssistantService
             }
         }
 
-        return ['balasan' => 'Maaf, pertanyaan ini butuh terlalu banyak langkah. Coba dipersempit.', 'tools' => $dipakai, 'sumber' => array_values(array_unique($sumber))];
+        return $this->hasil('Maaf, pertanyaan ini butuh terlalu banyak langkah. Coba dipersempit.', $dipakai, []);
+    }
+
+    /** Model terakhir & total token (semua putaran) — disimpan ke rag_messages. */
+    private ?string $model = null;
+
+    private array $usage = [];
+
+    /** judul dokumen => [document_id, document_title, similarity] */
+    private array $detailSumber = [];
+
+    private function catatPemakaian(?array $respon): void
+    {
+        $this->model = $respon['model'] ?? $this->model;
+        foreach (['prompt_tokens', 'completion_tokens', 'total_tokens'] as $k) {
+            if (isset($respon['usage'][$k])) {
+                $this->usage[$k] = ($this->usage[$k] ?? 0) + (int) $respon['usage'][$k];
+            }
+        }
+    }
+
+    private function catatSumber(array $hasil): void
+    {
+        foreach ($hasil as $h) {
+            $judul = $h['sumber'] ?? null;
+            if (! $judul) {
+                continue;
+            }
+            $lama = $this->detailSumber[$judul]['similarity'] ?? -1;
+            if ((float) $h['skor'] > $lama) {
+                $this->detailSumber[$judul] = [
+                    'document_id' => $h['document_id'] ?? null,
+                    'document_title' => $judul,
+                    'similarity' => (float) $h['skor'],
+                ];
+            }
+        }
+    }
+
+    private function hasil(string $balasan, array $dipakai, array $sumber): array
+    {
+        return [
+            'balasan' => $balasan,
+            'tools' => array_values(array_unique($dipakai)),
+            'sumber' => $sumber,
+            'sumber_detail' => array_values(array_intersect_key($this->detailSumber, array_flip($sumber))),
+            'model' => $this->model,
+            'usage' => $this->usage,
+        ];
     }
 
     /**

@@ -11,6 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Di database lokal tabel ini sempat terbuat sebagian (index gagal karena typo 'crated_at'),
+        // jadi lewati bila sudah ada. FK & index dilengkapi oleh migration ..._fix_rag_messages_table.
+        if (Schema::hasTable('rag_messages')) {
+            return;
+        }
+
         Schema::create('rag_messages', function (Blueprint $table) {
             $table->id();
 
@@ -27,7 +33,7 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index(['conversation_id', 'crated_at']);
+            $table->index(['conversation_id', 'created_at']);
         });
     }
 

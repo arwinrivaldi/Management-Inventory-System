@@ -67,6 +67,10 @@
     const fab = el('asistenFab'), panel = el('asistenPanel'), isi = el('asistenIsi');
     const form = el('asistenForm'), input = el('asistenInput'), kirimBtn = el('asistenKirim');
     const KUNCI = 'asisten:' + root.dataset.user;
+    // id percakapan di database (rag_conversations); kosong = percakapan baru
+    const K_PERCAKAPAN = KUNCI + ':percakapan';
+    const bacaPercakapan = () => { try { return Number(sessionStorage.getItem(K_PERCAKAPAN)) || null; } catch (e) { return null; } };
+    const simpanPercakapan = (id) => { try { id ? sessionStorage.setItem(K_PERCAKAPAN, String(id)) : sessionStorage.removeItem(K_PERCAKAPAN); } catch (e) {} };
     const aktif = root.dataset.aktif === '1';
     const saran = JSON.parse(root.dataset.saran || '[]');
     let riwayat = [];
@@ -209,12 +213,13 @@
             const res = await fetch(root.dataset.url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': root.dataset.token, 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({ pesan: teks, riwayat: konteks }),
+                body: JSON.stringify({ pesan: teks, riwayat: konteks, conversation_id: bacaPercakapan() }),
             });
             const data = await res.json().catch(() => ({}));
             loader.remove();
 
             if (res.ok && data.ok) {
+                if (data.conversation_id) simpanPercakapan(data.conversation_id);
                 bubble('assistant', data.balasan, { sumber: data.sumber });
                 riwayat.push({ role: 'user', content: teks }, { role: 'assistant', content: data.balasan, sumber: data.sumber || [] });
                 simpan();
@@ -259,7 +264,7 @@
     el('asistenTutup').addEventListener('click', () => buka(false));
     el('asistenBaru').addEventListener('click', async () => {
         if (riwayat.length && window.konfirmasi && !(await window.konfirmasi({ tipe: 'reset', judul: 'Mulai percakapan baru?', pesan: 'Riwayat chat dengan asisten akan dihapus.', tombol: 'Ya, mulai baru' }))) return;
-        riwayat = []; simpan(); sambutan(); input.focus();
+        riwayat = []; simpan(); simpanPercakapan(null); sambutan(); input.focus();
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); kirim(input.value); });
     input.addEventListener('input', autoTinggi);
