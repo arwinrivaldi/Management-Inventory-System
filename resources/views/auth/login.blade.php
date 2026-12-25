@@ -131,7 +131,7 @@
                     </button>
                 </form>
 
-                <p class="login-footnote">© {{ date('Y') }} POS Gudang Gasing</p>
+                <p class="login-footnote">© {{ date('Y') }} PT Waskita Beton Precast, Tbk - Plant Gasing</p>
             </div>
         </main>
     </div>

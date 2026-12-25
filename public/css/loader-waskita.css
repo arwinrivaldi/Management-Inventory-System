@@ -1,0 +1,199 @@
+/* =====================================================================
+   Loader halaman — logo Waskita Precast
+   Warna diambil dari logo: navy #000072, merah #BE0005
+   Pemakaian: resources/views/admin/partials/loader.blade.php
+   ===================================================================== */
+
+.wsk-loader {
+    --wsk-navy: #000072;
+    --wsk-red: #be0005;
+
+    position: fixed;
+    inset: 0;
+    z-index: 2000;              /* di atas SweetAlert (1060) & modal Bootstrap (1055) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s linear .3s;
+}
+
+.wsk-loader.is-aktif {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .2s ease;
+}
+
+/* ---------- Emblem + orbit ---------- */
+.wsk-loader__emblem {
+    position: relative;
+    width: 168px;
+    aspect-ratio: 360 / 261;
+}
+
+.wsk-loader__w {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: wsk-napas 1.6s ease-in-out infinite;
+}
+
+/* Kilau yang menyapu hanya di bagian logo (mask = gambar logo itu sendiri) */
+.wsk-loader__kilau {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg,
+            transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    -webkit-mask: url('../images/waskita-emblem.png') center / contain no-repeat;
+    mask: url('../images/waskita-emblem.png') center / contain no-repeat;
+    animation: wsk-kilau 1.6s ease-in-out infinite, wsk-napas 1.6s ease-in-out infinite;
+}
+
+/* Orbit elips miring mengikuti elips merah di logo */
+.wsk-loader__orbit {
+    position: absolute;
+    left: -22%;
+    top: -24%;
+    width: 144%;
+    height: 148%;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.wsk-loader__orbit ellipse {
+    fill: none;
+    stroke-linecap: round;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.wsk-loader__orbit .jejak {
+    stroke: rgba(0, 0, 114, .08);
+    stroke-width: 2;
+}
+
+.wsk-loader__orbit .komet {
+    stroke: var(--wsk-red);
+    stroke-width: 3.5;
+    stroke-dasharray: 70 330;            /* panjang keliling ~400 (pathLength) */
+    animation: wsk-orbit 1.6s linear infinite;
+}
+
+.wsk-loader__orbit .komet--navy {
+    stroke: var(--wsk-navy);
+    stroke-width: 2.5;
+    stroke-dasharray: 26 374;
+    animation-delay: -.8s;              /* berlawanan posisi dengan komet merah */
+}
+
+/* ---------- Tulisan WASKITA PRECAST ---------- */
+.wsk-loader__teks {
+    width: 150px;
+    aspect-ratio: 420 / 119;
+    background: url('../images/waskita-wordmark.png') center / contain no-repeat;
+    animation: wsk-tulis 3.2s ease-in-out infinite;
+}
+
+/* ---------- Bar progres + pesan ---------- */
+.wsk-loader__bar {
+    position: relative;
+    width: 150px;
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 114, .1);
+    overflow: hidden;
+}
+
+.wsk-loader__bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--wsk-navy), var(--wsk-red));
+    animation: wsk-bar 1.2s ease-in-out infinite;
+}
+
+.wsk-loader__pesan {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--wsk-navy);
+    opacity: .75;
+}
+
+.wsk-loader__pesan::after {
+    content: '';
+    display: inline-block;
+    width: 1.2em;
+    text-align: left;
+    animation: wsk-titik 1.2s steps(4, end) infinite;
+}
+
+/* ---------- Varian kecil (inline, mis. di dalam card) ---------- */
+.wsk-loader--inline {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    padding: 24px 0;
+    background: transparent;
+    backdrop-filter: none;
+}
+
+.wsk-loader--inline .wsk-loader__emblem { width: 96px; }
+.wsk-loader--inline .wsk-loader__teks,
+.wsk-loader--inline .wsk-loader__bar { width: 96px; }
+
+/* ---------- Keyframes ---------- */
+@keyframes wsk-napas {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+}
+
+@keyframes wsk-kilau {
+    0%   { background-position: 150% 0; }
+    100% { background-position: -50% 0; }
+}
+
+@keyframes wsk-orbit {
+    to { stroke-dashoffset: -400; }
+}
+
+@keyframes wsk-tulis {
+    0%       { clip-path: inset(0 100% 0 0); opacity: .3; }
+    35%, 75% { clip-path: inset(0 0 0 0);    opacity: 1; }
+    100%     { clip-path: inset(0 0 0 100%); opacity: .3; }
+}
+
+@keyframes wsk-bar {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+}
+
+@keyframes wsk-titik {
+    0%   { content: ''; }
+    25%  { content: '.'; }
+    50%  { content: '..'; }
+    75%  { content: '...'; }
+}
+
+/* Hormati pengguna yang mematikan animasi di OS */
+@media (prefers-reduced-motion: reduce) {
+    .wsk-loader *,
+    .wsk-loader *::before,
+    .wsk-loader *::after {
+        animation-duration: 3s !important;
+        animation-iteration-count: infinite !important;
+    }
+    .wsk-loader__teks { animation: none; }
+}

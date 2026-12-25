@@ -47,7 +47,7 @@
         ['label' => 'Vendor', 'icon' => 'mdi-store-outline', 'menu' => 'vendor', 'rute' => 'suppliers.index', 'aktif' => ['*.suppliers.*']],
         ['label' => 'Pegawai Plant', 'icon' => 'mdi-account-group-outline', 'menu' => 'pegawai', 'rute' => 'users.index', 'aktif' => ['*.users.*']],
 
-        ['section' => 'AI Assistant'],
+        ['section' => 'Ai'],
         ['label' => 'Dokumen RAG', 'icon' => 'mdi-brain', 'menu' => 'dokumen-rag', 'rute' => 'dokumen-rag.index', 'aktif' => ['*.dokumen-rag.*']],
     ];
 
@@ -98,6 +98,7 @@
 
     {{-- Tema aplikasi: harus paling akhir agar menimpa gaya template --}}
     <link rel="stylesheet" href="{{ asset('css/gudang-theme.css') }}?v={{ @filemtime(public_path('css/gudang-theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/loader-waskita.css') }}?v={{ @filemtime(public_path('css/loader-waskita.css')) }}">
 
     {{-- Supaya sidebar tidak "berkedip" saat halaman dimuat --}}
     <script>
@@ -135,6 +136,9 @@
 </head>
 
 <body>
+    {{-- Loader halaman logo Waskita Precast --}}
+    @include('admin.partials.loader')
+
     <div class="app-shell">
 
         {{-- ============================== SIDEBAR ============================== --}}
@@ -251,7 +255,7 @@
             </main>
 
             <footer class="app-footer">
-                © {{ date('Y') }} POS Gudang Gasing
+                PT Waskita Beton Precast, Tbk - Plant Gasing
             </footer>
         </div>
     </div>
@@ -391,7 +395,11 @@
 
                     form.dataset.terkonfirmasi = '1';
                     form.querySelectorAll('button[type=submit], button:not([type])').forEach((b) => b.disabled = true);
-                    Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    if (!window.loaderWaskita) {
+                        Swal.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    } else {
+                        Swal.close();
+                    }
                     HTMLFormElement.prototype.submit.call(form);
                 });
             });
